@@ -24,17 +24,20 @@ function HydraRetroArchFallbackPlan($plan){
     $cfgArg=if([IO.File]::Exists($cfgFile)){('-c '+(HydraRetroArchQuote $cfgFile)+' ')}else{''}
     $screenArg=''
     try{
+        $override=Join-Path $DataDir 'retroarch-window-overrides.cfg'
+        # O override de proporcao e sempre aplicado. O perfil live apenas acrescenta
+        # tamanho e posicao; nao deve ser necessario habilita-lo para evitar viewport cortado.
+        $lines=@('video_fullscreen = "false"','video_windowed_fullscreen = "false"','video_window_show_decorations = "true"','video_window_custom_size_enable = "true"','video_window_save_positions = "false"','video_force_aspect = "true"','video_scale_integer = "false"','aspect_ratio_index = "22"','custom_viewport_width = "0"','custom_viewport_height = "0"','custom_viewport_x = "0"','custom_viewport_y = "0"')
         $prefs=$script:HydraLivePrefs
         if($prefs -and $prefs.Enabled){
             $dimensions=if(Get-Command HydraLiveDimensions -ErrorAction SilentlyContinue){HydraLiveDimensions $prefs}else{@{Width=[int]$prefs.Width;Height=[int]$prefs.Height}}
             $x=[int]$prefs.X;$y=[int]$prefs.Y
             if($prefs.Center){$wa=[Windows.Forms.Screen]::PrimaryScreen.WorkingArea;$x=[int](($wa.Width-$dimensions.Width)/2+$wa.X);$y=[int](($wa.Height-$dimensions.Height)/2+$wa.Y)}
-            $override=Join-Path $DataDir 'retroarch-window-overrides.cfg'
-            $lines=@('video_fullscreen = "false"','video_windowed_fullscreen = "false"','video_window_custom_size_enable = "true"','video_window_save_positions = "false"',('video_windowed_position_width = "'+[int]$dimensions.Width+'"'),('video_windowed_position_height = "'+[int]$dimensions.Height+'"'),('video_windowed_position_x = "'+$x+'"'),('video_windowed_position_y = "'+$y+'"'))
-            [IO.File]::WriteAllLines($override,$lines,(New-Object Text.UTF8Encoding($false)))
-            $screenArg='--appendconfig='+ (HydraRetroArchQuote $override)+' '
             Log 'INFO' ("Perfil de janela aplicado ao RetroArch: $($dimensions.Width)x$($dimensions.Height), formato $($prefs.AspectMode), posicao $x,$y")
+            $lines+=@(('video_windowed_position_width = "'+[int]$dimensions.Width+'"'),('video_windowed_position_height = "'+[int]$dimensions.Height+'"'),('video_windowed_position_x = "'+$x+'"'),('video_windowed_position_y = "'+$y+'"'))
         }
+        [IO.File]::WriteAllLines($override,$lines,(New-Object Text.UTF8Encoding($false)))
+        $screenArg='--appendconfig='+ (HydraRetroArchQuote $override)+' '
     }catch{Log 'AVISO' ('Nao foi possivel aplicar o perfil de janela ao RetroArch: '+$_.Exception.Message)}
     $args=$cfgArg+$screenArg+'-L '+(HydraRetroArchQuote $core)+' '+(HydraRetroArchQuote $rom)
     Log 'INFO' ("Usando RetroArch D3D11 para $($plan.System): $args")

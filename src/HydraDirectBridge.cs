@@ -12,7 +12,7 @@ using System.Collections.Generic;
 using System.Web.Script.Serialization;
 public static class HydraDirectBridge {
     public const string SupportedHash="5C29156BB7907FD793E29923E30A73663BA7C30729AF88228D041C4A91A49BAA";
-    public const string AdapterVersion="1.5.21-ogl";
+    public const string AdapterVersion="1.5.23-ogl";
     const string SupportedCodeHash="0DE3F8DC41015CBECAF429CD378C5A0D553DBFA9B4C7C7CA2EC4CB2C3550F95E";
     const string OfficialCodeHash="C7CC95ED017F2F42FF9E0DCEBF9B93E3A0EA55FD494472203335A409E40EFD48";
     public sealed class Patch {public uint Rva;public byte[] Before,After;public bool Code;}
