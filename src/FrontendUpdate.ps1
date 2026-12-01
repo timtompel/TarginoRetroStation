@@ -1,4 +1,4 @@
-﻿# Atualizacao exclusiva do frontend. Sem tokens ou escrita na biblioteca/base.
+# Atualizacao exclusiva do frontend. Sem tokens ou escrita na biblioteca/base.
 . (Join-Path $PSScriptRoot 'Hashing.ps1')
 function Get-FrontendVersionParts([string]$Version){
     if($Version -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-preview\.[1-9][0-9]*)?$'){throw 'Versao invalida.'}
@@ -83,4 +83,76 @@ function Get-FrontendStableRelease($Release){
     if($assets.Count -ne 1){throw 'Release sem manifesto de atualizacao assinado.'}
     Assert-FrontendAssetUrl $assets[0].browser_download_url $version 'update.json'
     [pscustomobject]@{version=$version;manifestUrl=$assets[0].browser_download_url}
+}
+
+function Read-FrontendSignedHotfix([string]$EnvelopePath,[string]$PublicKeyPath,[string]$Installed){
+    if((Get-Item -LiteralPath $EnvelopePath).Length -gt 65536){throw 'Manifesto de hotfix excede limite.'}
+    $envelope=[IO.File]::ReadAllText($EnvelopePath)|ConvertFrom-Json
+    if($envelope.algorithm -cne 'RSA-SHA256'){throw 'Assinatura nao suportada.'}
+    $bytes=[Convert]::FromBase64String($envelope.payload)
+    $rsa=New-Object Security.Cryptography.RSACryptoServiceProvider
+    $rsa.PersistKeyInCsp=$false
+    try{
+        $rsa.FromXmlString([IO.File]::ReadAllText($PublicKeyPath))
+        if($rsa.KeySize -lt 3072 -or -not $rsa.VerifyData($bytes,'SHA256',[Convert]::FromBase64String($envelope.signature))){throw 'Assinatura do hotfix invalida.'}
+    }finally{$rsa.Dispose()}
+    $m=[Text.Encoding]::UTF8.GetString($bytes)|ConvertFrom-Json
+    $null=Get-FrontendVersionParts $m.baseVersion
+    if($m.schemaVersion -ne 1 -or $m.product -cne 'TarginoRetroStation.Hydra' -or $m.channel -cne 'hotfix'){throw 'Manifesto de hotfix invalido.'}
+    if($m.baseVersion -cne $Installed){throw 'Hotfix nao corresponde a versao instalada.'}
+    if([int]$m.revision -lt 1){throw 'Revisao de hotfix invalida.'}
+    $expectedName='hotfix-'+$m.baseVersion+'.zip'
+    $expectedUrl='https://github.com/timtompel/TarginoRetroStation/releases/download/hotfix-v'+$m.baseVersion+'/'+$expectedName
+    if($m.fileName -cne $expectedName -or $m.url -cne $expectedUrl){throw 'Origem de hotfix nao autorizada.'}
+    if($m.sha256 -notmatch '^[0-9A-Fa-f]{64}$' -or $m.size -lt 128 -or $m.size -gt 20MB){throw 'Dados de pacote de hotfix invalidos.'}
+    return $m
+}
+function Invoke-FrontendHotfixCheck([string]$Root,[string]$AppDir,[string]$Installed,[string]$Job,[string]$PublicKeyPath){
+    $null=Get-FrontendVersionParts $Installed
+    $hotfixUrl='https://github.com/timtompel/TarginoRetroStation/releases/download/hotfix-v'+$Installed+'/hotfix.json'
+    $envPath=Join-Path $Job 'hotfix.json'
+    if(Test-Path -LiteralPath $envPath){Remove-Item -LiteralPath $envPath -Force}
+    Receive-FrontendFile $hotfixUrl $envPath 65536 $null ''
+    $m=Read-FrontendSignedHotfix $envPath $PublicKeyPath $Installed
+    $dataDir=Join-Path $AppDir 'Dados'
+    $statePath=Join-Path $dataDir 'hotfix-state.json'
+    $currentRev=0
+    if(Test-Path -LiteralPath $statePath){
+        $st=[IO.File]::ReadAllText($statePath)|ConvertFrom-Json
+        if($st.baseVersion -ceq $Installed){$currentRev=[int]$st.revision}
+    }
+    if([int]$m.revision -le $currentRev){return $false}
+    $zipPath=Join-Path $Job $m.fileName
+    if(Test-Path -LiteralPath $zipPath){Remove-Item -LiteralPath $zipPath -Force}
+    Receive-FrontendFile $m.url $zipPath 20MB $null ''
+    Assert-FrontendPackage $zipPath $m
+    $stage=Join-Path $Job 'hotfix-stage'
+    if(Test-Path -LiteralPath $stage){Remove-Item -LiteralPath $stage -Recurse -Force}
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($zipPath,$stage)
+    $allowedExt=@('.ps1','.html','.json','.txt','.ico')
+    $files=Get-ChildItem -LiteralPath $stage -Recurse -File
+    if($files.Count -eq 0){throw 'Pacote de hotfix vazio.'}
+    foreach($f in $files){
+        if($f.Extension.ToLowerInvariant() -notin $allowedExt){throw ('Tipo nao permitido em hotfix: '+$f.Name)}
+    }
+    $bkpRoot=Join-Path $dataDir ('hotfix-backup-r'+$m.revision)
+    foreach($f in $files){
+        $rel=$f.FullName.Substring($stage.Length).TrimStart('\')
+        if($rel -match '\.\.'){throw 'Caminho invalido no hotfix.'}
+        $dest=Join-Path $AppDir $rel
+        $destDir=[IO.Path]::GetDirectoryName($dest)
+        if(-not [IO.Directory]::Exists($destDir)){[void][IO.Directory]::CreateDirectory($destDir)}
+        if([IO.File]::Exists($dest)){
+            $bkp=Join-Path $bkpRoot $rel
+            $bkpDir=[IO.Path]::GetDirectoryName($bkp)
+            if(-not [IO.Directory]::Exists($bkpDir)){[void][IO.Directory]::CreateDirectory($bkpDir)}
+            [IO.File]::Copy($dest,$bkp,$true)
+        }
+        [IO.File]::Copy($f.FullName,$dest,$true)
+    }
+    if(-not [IO.Directory]::Exists($dataDir)){[void][IO.Directory]::CreateDirectory($dataDir)}
+    $stateObj=@{baseVersion=$Installed;revision=[int]$m.revision;appliedAt=[datetime]::UtcNow.ToString('o')}
+    [IO.File]::WriteAllText($statePath,($stateObj|ConvertTo-Json -Compress),$utf8NoBom)
+    return $true
 }

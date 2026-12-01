@@ -1,4 +1,4 @@
-﻿param([string]$Root,[string]$Installed,[string]$Job,[int]$LauncherPid,[switch]$Automatic)
+param([string]$Root,[string]$Installed,[string]$Job,[int]$LauncherPid,[switch]$Automatic)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Windows.Forms
 . (Join-Path $PSScriptRoot 'FrontendUpdate.ps1')
@@ -30,6 +30,7 @@ function Update-RetroStationDownloadProgress($Ui,[long]$Received,[long]$Total){
     [Windows.Forms.Application]::DoEvents()
 }
 try{
+    try{[void](Invoke-FrontendHotfixCheck -Root $Root -AppDir $PSScriptRoot -Installed $Installed -Job $Job -PublicKeyPath (Join-Path $PSScriptRoot 'UpdatePublicKey.xml'))}catch{}
     $api=Join-Path $Job 'release.json'
     Receive-FrontendFile 'https://api.github.com/repos/timtompel/TarginoRetroStation/releases/latest' $api 1MB $null ''
     $release=Get-FrontendStableRelease ([IO.File]::ReadAllText($api)|ConvertFrom-Json)
