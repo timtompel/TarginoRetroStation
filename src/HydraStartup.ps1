@@ -46,6 +46,7 @@ function HydraRetroArchFallbackPlan($plan){
         # O override de proporcao e sempre aplicado. O perfil live apenas acrescenta
         # tamanho e posicao; nao deve ser necessario habilita-lo para evitar viewport cortado.
         $lines=@('video_fullscreen = "false"','video_windowed_fullscreen = "false"','video_window_show_decorations = "true"','video_window_custom_size_enable = "true"','video_window_save_positions = "false"','video_force_aspect = "true"','video_scale_integer = "false"','aspect_ratio_index = "22"','custom_viewport_width = "0"','custom_viewport_height = "0"','custom_viewport_x = "0"','custom_viewport_y = "0"')
+        $biosDir=Join-Path $Root 'bios';if([IO.Directory]::Exists($biosDir)){$lines+=('system_directory = "'+($biosDir -replace '\\','/')+'"')}
         $prefs=$script:HydraLivePrefs
         if($prefs -and $prefs.Enabled){
             $dimensions=if(Get-Command HydraLiveDimensions -ErrorAction SilentlyContinue){HydraLiveDimensions $prefs}else{@{Width=[int]$prefs.Width;Height=[int]$prefs.Height}}
