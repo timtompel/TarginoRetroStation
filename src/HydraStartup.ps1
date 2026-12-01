@@ -1,14 +1,32 @@
 # Direct native launch; no simulated buttons or external standalone emulators.
+$retroArchManager=Join-Path $Arq 'RetroArchComponentManager.ps1'
+if([IO.File]::Exists($retroArchManager)){. $retroArchManager}
 function HydraRetroArchQuote([string]$text){
     '"' + ("$text" -replace '(\\*)"','$1$1\"' -replace '(\\+)$','$1$1') + '"'
 }
 function HydraRetroArchFallbackPlan($plan){
     $coreBySystem=@{ '3do'='opera_libretro.dll';'arcade'='fbneo_libretro.dll';'atari2600'='stella_libretro.dll';'dreamcast'='flycast_libretro.dll';'gameboy'='mgba_libretro.dll';'gameboycolor'='mgba_libretro.dll';'gamegear'='genesis_plus_gx_libretro.dll';'gba'='mgba_libretro.dll';'genesis'='genesis_plus_gx_libretro.dll';'megacd'='genesis_plus_gx_libretro.dll';'n64'='mupen64plus_next_libretro.dll';'neogeo'='geolith_libretro.dll';'nes'='mesen_libretro.dll';'pce'='mednafen_pce_libretro.dll';'ps2'='pcsx2_libretro.dll';'psx'='swanstation_libretro.dll';'saturn'='mednafen_saturn_libretro.dll';'sms'='gearsystem_libretro.dll';'snes'='snes9x_libretro.dll';'gamecube'='dolphin_libretro.dll' }
     if(-not $coreBySystem.ContainsKey([string]$plan.System)){return $null}
+    $biosRequirements=@{
+        'psx'=@('scph5500.bin','scph5501.bin','scph5502.bin');'ps2'=@('scph39001.bin','scph10000.bin');
+        'saturn'=@('sega_101.bin','mpr-17933.bin');'megacd'=@('bios_CD_U.bin','bios_CD_E.bin','bios_CD_J.bin');
+        'dreamcast'=@('dc_boot.bin');'3do'=@('panafz1.bin');'pce'=@('syscard3.pce')
+    }
+    if($biosRequirements.ContainsKey([string]$plan.System)){
+        $biosRoot=Join-Path $Root 'bios';$found=$false
+        foreach($name in $biosRequirements[[string]$plan.System]){if(Test-Path (Join-Path $biosRoot $name)){$found=$true;break}}
+        if(-not $found){
+            Log 'AVISO' ("BIOS possivelmente ausente para $($plan.System). O jogo pode nao iniciar; nenhuma BIOS sera baixada.")
+            [void][Windows.Forms.MessageBox]::Show($form,("Este jogo pode exigir uma BIOS de $($plan.System), mas nenhum nome comum foi encontrado em `r`n"+$biosRoot+".`r`n`r`nObtenha a BIOS legalmente e coloque-a na pasta indicada. O RetroStation nao baixa BIOS."),'BIOS possivelmente ausente',[Windows.Forms.MessageBoxButtons]::OK,[Windows.Forms.MessageBoxIcon]::Information)
+        }
+    }
     $cfgPath=Join-Path $DataDir 'retroarch-fallback.json';$cfg=ReadJson $cfgPath $false
     if(-not $cfg -or -not $cfg.Enabled){return $null}
-    $fallbackExe=[string]$cfg.Exe
-    if(-not $fallbackExe){$fallbackExe='D:\TarginoRetrobat\Retro\emulators\retroarch\retroarch.exe'}
+	$fallbackExe=[string]$cfg.Exe
+	if(-not $fallbackExe){
+		$managedExe=Join-Path $Root 'Sistemas\RetroArch\retroarch.exe'
+		$fallbackExe=if([IO.File]::Exists($managedExe)){$managedExe}else{'D:\TarginoRetrobat\Retro\emulators\retroarch\retroarch.exe'}
+	}
     try{$fallbackExe=[IO.Path]::GetFullPath($fallbackExe)}catch{return $null}
     if(-not [IO.File]::Exists($fallbackExe)){Log 'AVISO' ('Fallback RetroArch configurado, mas o executavel nao foi encontrado: '+$fallbackExe);return $null}
     $coreName=$coreBySystem[[string]$plan.System]

@@ -1,8 +1,8 @@
-param()
+param([string]$OutputDirectory)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot
-$version = '1.5.23'
-$out=Join-Path $project 'dist'
+$version = '1.5.24'
+$out=if($OutputDirectory){[IO.Path]::GetFullPath($OutputDirectory)}else{Join-Path $project 'dist'}
 $stage=Join-Path $project ('build\'+[guid]::NewGuid().ToString('N'))
 $addon=Join-Path $stage 'TarginoRetroStation'
 [void][IO.Directory]::CreateDirectory($addon);[void][IO.Directory]::CreateDirectory($out)

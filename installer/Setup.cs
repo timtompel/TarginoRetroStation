@@ -13,16 +13,16 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Instalador TarginoRetroStation")]
 [assembly: AssemblyDescription("Complemento visual para uma instalacao existente do Hydra")]
-[assembly: AssemblyVersion("1.5.23.0")]
-[assembly: AssemblyFileVersion("1.5.23.0")]
+[assembly: AssemblyVersion("1.5.24.0")]
+[assembly: AssemblyFileVersion("1.5.24.0")]
 [assembly: AssemblyProduct("TarginoRetroStation")]
-[assembly: AssemblyInformationalVersion("1.5.23")]
+[assembly: AssemblyInformationalVersion("1.5.24")]
 public class PackageFile { public string Path {get;set;} public string Sha256 {get;set;} }
 public class PackageManifest { public string Version {get;set;} public PackageFile[] Files {get;set;} }
 public class Installer : Form
 {
     TextBox destination;
-    CheckBox shortcut, migrate;
+    CheckBox shortcut, migrate, bootstrapHydra, prepareRetroArch, downloadCores;
     Button browse, install, open;
     Label status;
     ProgressBar progress;
@@ -31,6 +31,9 @@ public class Installer : Form
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
     const string HydraSite="https://hydrafrontend.com/";
     const string HydraDownload="https://hydrafrontend.com/hydra.exe";
+    const string RetroArchSetup="https://buildbot.libretro.com/stable/1.22.2/windows/x86_64/RetroArch-Win64-setup.exe";
+    // Update this pin whenever the stable RetroArch URL/version changes.
+    const string RetroArchSetupSha256="bb2b95329542d98d951bb381c0dd57e803d846242878895f12d374b87201c1c9";
     static readonly string Ps = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"WindowsPowerShell\v1.0\powershell.exe");
     [STAThread] public static int Main(string[] args)
     {
@@ -40,12 +43,12 @@ public class Installer : Form
                 if(!Int32.TryParse(args[2],out pid)||pid<=0)throw new Exception("Processo invalido.");
                 try { using(var p=Process.GetProcessById(pid)) { if(!p.WaitForExit(60000))throw new Exception("O launcher ainda esta aberto. Atualizacao cancelada."); } }
                 catch(ArgumentException) {}
-                Install(args[1],true,true,null);
+                Install(args[1],true,true,null,false,false,false);
                 StartFrontend(args[1]);return 0;
             } catch(Exception ex) {MessageBox.Show(ex.Message,"Atualizacao nao concluida",MessageBoxButtons.OK,MessageBoxIcon.Error);return 1;}
         }
         if(args.Length == 2 && (args[0] == "--extract-only" || args[0] == "--test-migrate")) {
-            try { Install(args[1], false, args[0] == "--test-migrate", null); Console.WriteLine("INSTALL_OK"); return 0; }
+            try { Install(args[1], false, args[0] == "--test-migrate", null,false,false,false); Console.WriteLine("INSTALL_OK"); return 0; }
             catch(Exception ex) { Console.Error.WriteLine(ex.ToString()); return 1; }
         }
         Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
@@ -53,26 +56,29 @@ public class Installer : Form
     }
     Installer()
     {
-        Text="Instalar Targino RetroStation 1.5.23";
-        Size=new Size(740,490); MinimumSize=Size; MaximumSize=Size;
+        Text="Instalar Targino RetroStation 1.5.24";
+        Size=new Size(760,590); MinimumSize=Size; MaximumSize=Size;
         Icon=Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
         StartPosition=FormStartPosition.CenterScreen; FormBorderStyle=FormBorderStyle.FixedDialog; MaximizeBox=false;
         BackColor=Color.FromArgb(13,18,28); ForeColor=Color.White; Font=new Font("Segoe UI",10);
         AddLabel("Targino RetroStation",26,22,660,44,23,Color.FromArgb(77,179,255));
         AddLabel("Instale o complemento na pasta onde o seu Hydra ja esta instalado.",28,80,660,28,11,Color.White);
-        AddLabel("O pacote contem apenas o launcher, seu layout e os auxiliares de imagens.\r\nHydra, cores, ROMs e BIOS ficam sob responsabilidade do usuario.",28,116,660,52,10,Color.Silver);
+        AddLabel("O pacote contem o launcher e pode preparar componentes opcionais.\r\nROMs e BIOS nunca sao baixadas pelo instalador.",28,116,690,52,10,Color.Silver);
         AddWebLink(this,"Site oficial do Hydra",HydraSite,28,166,230);
         AddWebLink(this,"Baixar hydra.exe",HydraDownload,280,166,300);
         AddLabel("Pasta do Hydra (deve conter hydra.exe)",28,187,630,24,10,Color.White);
         destination=new TextBox{Left=28,Top=215,Width=530,Text=Directory.Exists(@"D:\Games\hydra")?@"D:\Games\hydra":""};Controls.Add(destination);
         browse=new Button{Left=570,Top=213,Width=112,Height=31,Text="Procurar..."};Controls.Add(browse);
         browse.Click+=delegate{using(var dialog=new FolderBrowserDialog()){dialog.Description="Escolha a pasta do Hydra ja instalado";dialog.SelectedPath=destination.Text;if(dialog.ShowDialog(this)==DialogResult.OK)destination.Text=dialog.SelectedPath;}};
-        shortcut=new CheckBox{Left=28,Top=264,Width=650,Height=25,Text="Criar atalho Targino RetroStation na area de trabalho",Checked=true};Controls.Add(shortcut);
-        migrate=new CheckBox{Left=28,Top=294,Width=650,Height=25,Text="Reaproveitar e consolidar a instalacao antiga, sem duplicar as artes",Checked=true};Controls.Add(migrate);
-        progress=new ProgressBar{Left=28,Top=334,Width=654,Height=18};Controls.Add(progress);
-        status=AddLabel("A instalacao atual do Hydra e os seus jogos serao preservados.",28,360,654,32,9,Color.Silver);
-        install=new Button{Left=502,Top=401,Width=180,Height=35,Text="Instalar complemento",BackColor=Color.FromArgb(35,133,207),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};Controls.Add(install);
-        open=new Button{Left=312,Top=401,Width=180,Height=35,Text="Abrir launcher",Visible=false};Controls.Add(open);
+        shortcut=new CheckBox{Left=28,Top=264,Width=700,Height=25,Text="Criar atalho Targino RetroStation na area de trabalho",Checked=true};Controls.Add(shortcut);
+        migrate=new CheckBox{Left=28,Top=294,Width=700,Height=25,Text="Reaproveitar e consolidar a instalacao antiga, sem duplicar as artes",Checked=true};Controls.Add(migrate);
+        bootstrapHydra=new CheckBox{Left=28,Top=326,Width=700,Height=25,Text="Preparar o Hydra na primeira execucao (pode baixar emuladores oficiais)",Checked=false};Controls.Add(bootstrapHydra);
+        prepareRetroArch=new CheckBox{Left=28,Top=358,Width=700,Height=25,Text="Baixar o instalador portatil oficial do RetroArch",Checked=false};Controls.Add(prepareRetroArch);
+        downloadCores=new CheckBox{Left=28,Top=390,Width=700,Height=25,Text="Baixar somente os cores dos sistemas encontrados no Hydra",Checked=false};Controls.Add(downloadCores);
+        progress=new ProgressBar{Left=28,Top=432,Width=704,Height=18};Controls.Add(progress);
+        status=AddLabel("A instalacao atual do Hydra e os seus jogos serao preservados.",28,458,704,32,9,Color.Silver);
+        install=new Button{Left=552,Top=510,Width=180,Height=35,Text="Instalar complemento",BackColor=Color.FromArgb(35,133,207),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};Controls.Add(install);
+        open=new Button{Left=362,Top=510,Width=180,Height=35,Text="Abrir launcher",Visible=false};Controls.Add(open);
         open.Click+=delegate{StartFrontend(installedRoot);Close();};
         install.Click+=delegate{BeginInstall();};
         FormClosing+=delegate(object sender,FormClosingEventArgs e){if(worker!=null&&worker.IsBusy)e.Cancel=true;};
@@ -83,16 +89,16 @@ public class Installer : Form
     }
     void BeginInstall()
     {
-        string root=destination.Text.Trim();bool createShortcut=shortcut.Checked;bool usePrevious=migrate.Checked;
+        string root=destination.Text.Trim();bool createShortcut=shortcut.Checked;bool usePrevious=migrate.Checked;bool bootstrap=bootstrapHydra.Checked;bool retroArch=prepareRetroArch.Checked;bool cores=downloadCores.Checked;
         try {ValidateRoot(root);}
         catch(FileNotFoundException){using(var help=CreateHydraHelp(root)){help.ShowDialog(this);}return;}
         catch(Exception ex){MessageBox.Show(this,ex.Message,"Pasta do Hydra",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
-        destination.Enabled=browse.Enabled=shortcut.Enabled=migrate.Enabled=install.Enabled=false;
+        destination.Enabled=browse.Enabled=shortcut.Enabled=migrate.Enabled=bootstrapHydra.Enabled=prepareRetroArch.Enabled=downloadCores.Enabled=install.Enabled=false;
         worker=new BackgroundWorker{WorkerReportsProgress=true};
-        worker.DoWork+=delegate {Install(root,createShortcut,usePrevious,delegate(int percent,string text){worker.ReportProgress(percent,text);});};
+        worker.DoWork+=delegate {Install(root,createShortcut,usePrevious,delegate(int percent,string text){worker.ReportProgress(percent,text);},bootstrap,retroArch,cores);};
         worker.ProgressChanged+=delegate(object sender,ProgressChangedEventArgs e){progress.Value=Math.Max(0,Math.Min(100,e.ProgressPercentage));status.Text=(string)e.UserState;};
         worker.RunWorkerCompleted+=delegate(object sender,RunWorkerCompletedEventArgs e){
-            if(e.Error!=null){status.Text="A instalacao nao foi concluida.";MessageBox.Show(this,e.Error.Message,"Instalacao",MessageBoxButtons.OK,MessageBoxIcon.Error);destination.Enabled=browse.Enabled=shortcut.Enabled=migrate.Enabled=install.Enabled=true;return;}
+            if(e.Error!=null){status.Text="A instalacao nao foi concluida.";MessageBox.Show(this,e.Error.Message,"Instalacao",MessageBoxButtons.OK,MessageBoxIcon.Error);destination.Enabled=browse.Enabled=shortcut.Enabled=migrate.Enabled=bootstrapHydra.Enabled=prepareRetroArch.Enabled=downloadCores.Enabled=install.Enabled=true;return;}
             installedRoot=Path.GetFullPath(root);progress.Value=100;status.Text="Instalado em "+Path.Combine(installedRoot,"TarginoRetroStation");install.Hide();
             open.Visible=true;var finish=new Button{Left=502,Top=401,Width=180,Height=35,Text="Concluir"};finish.Click+=delegate{Close();};Controls.Add(finish);
         };
@@ -138,7 +144,7 @@ public class Installer : Form
         using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))using(var reader=new StreamReader(stream,Encoding.UTF8))return reader.ReadToEnd();
     }
     static void Report(Action<int,string> report,int percent,string message){if(report!=null)report(percent,message);}
-    static void Install(string root,bool createShortcut,bool migrate,Action<int,string> report)
+    static void Install(string root,bool createShortcut,bool migrate,Action<int,string> report,bool bootstrapHydra,bool prepareRetroArch,bool downloadCores)
     {
         ValidateRoot(root);root=Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar);
         var manifest=Json.Deserialize<PackageManifest>(ReadResource("hydra.manifest.json"));
@@ -192,6 +198,8 @@ public class Installer : Form
             Report(report,75,"Verificando dependencias do launcher...");
             var psi=new ProcessStartInfo(Ps,"-NoProfile -STA -ExecutionPolicy Bypass -File \""+Path.Combine(addon,"Verificar-Dependencias-Launcher.ps1")+"\" -FrontendDir \""+addon+"\""){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,WorkingDirectory=root};
             using(var process=Process.Start(psi)){string output=process.StandardOutput.ReadToEnd();process.WaitForExit();if(process.ExitCode!=0)throw new Exception("Dependencias: "+output);}
+            Report(report,82,"Preparando componentes opcionais...");
+            PrepareComponents(root,addon,bootstrapHydra,prepareRetroArch,downloadCores,report);
             File.WriteAllText(Path.Combine(data,"instalacao.json"),Json.Serialize(new{Version=manifest.Version,Installed=DateTime.Now.ToString("s"),Location=addon}),new UTF8Encoding(true));
             migration.Commit();
             if(createShortcut){Report(report,90,"Criando atalho...");CreateShortcut(root);}
@@ -203,6 +211,67 @@ public class Installer : Form
             try{migration.UndoRename();}catch{}
             throw;
         }
+    }
+    static readonly Dictionary<string,string> CoreMap=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase){
+        {"3do","opera_libretro.dll"},{"arcade","fbneo_libretro.dll"},{"atari2600","stella_libretro.dll"},{"dreamcast","flycast_libretro.dll"},{"gameboy","mgba_libretro.dll"},{"gameboycolor","mgba_libretro.dll"},{"gamegear","genesis_plus_gx_libretro.dll"},{"gba","mgba_libretro.dll"},{"genesis","genesis_plus_gx_libretro.dll"},{"megacd","genesis_plus_gx_libretro.dll"},{"n64","mupen64plus_next_libretro.dll"},{"neogeo","geolith_libretro.dll"},{"nes","mesen_libretro.dll"},{"pce","mednafen_pce_libretro.dll"},{"ps2","pcsx2_libretro.dll"},{"psx","swanstation_libretro.dll"},{"saturn","mednafen_saturn_libretro.dll"},{"sms","gearsystem_libretro.dll"},{"snes","snes9x_libretro.dll"},{"gamecube","dolphin_libretro.dll"}
+    };
+    static readonly Dictionary<string,string> CoreAliases=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase){{"gb","gameboy"},{"gbc","gameboycolor"},{"ps1","psx"},{"playstation","psx"},{"megadrive","genesis"},{"sfc","snes"},{"super-nintendo","snes"},{"tg16","pce"}};
+    static string CoreSystem(string value){string key=(value??"").Trim().Replace('_','-');string mapped;if(CoreMap.ContainsKey(key))return key;if(CoreAliases.TryGetValue(key,out mapped))return mapped;return null;}
+    // Libretro P-256 signing key d28989b6af403a92 from RetroArch core_signing_keys.h.
+    static readonly byte[] LibretroCoreSigningPublicKey=new byte[]{
+        0x04,0xf5,0x34,0x74,0x8b,0x00,0x9c,0x94,0x2e,0xc7,0x6a,0x9a,0xda,0x57,0x86,0x6b,
+        0x03,0xc4,0x76,0x8a,0xaa,0xbe,0xb6,0xc2,0x9d,0xe0,0x39,0xbd,0x12,0xc4,0x40,0x5c,
+        0x15,0x64,0x45,0x4a,0x94,0xb2,0xfb,0xe9,0x4f,0xe8,0xae,0x48,0x60,0x6a,0x62,0x99,
+        0x61,0x36,0x05,0x08,0xd0,0xb8,0x7b,0x37,0xe8,0xc7,0xd3,0x34,0x3c,0x6e,0xa1,0x5e,0x2b
+    };
+    static string FileSha256(string path){using(var sha=SHA256.Create())using(var stream=File.OpenRead(path))return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();}
+    static string DownloadComponentFile(string url,string destination,string expectedSha256){
+        string temporary=destination+".download";if(File.Exists(temporary))File.Delete(temporary);
+        try{
+            using(var client=new System.Net.WebClient()){client.Headers["User-Agent"]="TarginoRetroStation installer";client.DownloadFile(url,temporary);}
+            string hash=FileSha256(temporary);
+            if(!String.IsNullOrEmpty(expectedSha256)&&!hash.Equals(expectedSha256,StringComparison.OrdinalIgnoreCase))throw new Exception("SHA-256 inesperado para o download: "+Path.GetFileName(destination));
+            if(File.Exists(destination))File.Delete(destination);File.Move(temporary,destination);return hash;
+        }finally{if(File.Exists(temporary))File.Delete(temporary);}
+    }
+    static void VerifyLibretroCoreSignature(string corePath,string coreName,string signaturePath){
+        byte[] signature=File.ReadAllBytes(signaturePath);
+        if(signature.Length<122||signature.Length>376||Encoding.ASCII.GetString(signature,0,8)!="RACSIG01")throw new Exception("Assinatura oficial ausente ou malformada para "+coreName+".");
+        int nameLength=signature[56],signatureOffset=57+nameLength;
+        if(nameLength==0||signature.Length!=signatureOffset+64||Encoding.ASCII.GetString(signature,57,nameLength)!=coreName)throw new Exception("Assinatura oficial nao corresponde ao core "+coreName+".");
+        bool buildTimePresent=false;for(int i=16;i<24;i++)if(signature[i]!=0){buildTimePresent=true;break;}
+        if(!buildTimePresent)throw new Exception("A assinatura oficial do core nao contem horario de build.");
+        byte[] coreHash,keyHash;
+        using(var sha=SHA256.Create()){
+            using(var stream=File.OpenRead(corePath))coreHash=sha.ComputeHash(stream);
+            keyHash=sha.ComputeHash(LibretroCoreSigningPublicKey);
+            byte diff=0;for(int i=0;i<32;i++)diff|=(byte)(coreHash[i]^signature[24+i]);
+            for(int i=0;i<8;i++)diff|=(byte)(keyHash[i]^signature[8+i]);
+            if(diff!=0)throw new Exception("SHA-256 ou chave da assinatura nao confere para "+coreName+".");
+            byte[] signedDigest=sha.ComputeHash(signature,0,signatureOffset);
+            byte[] publicBlob=new byte[72];Buffer.BlockCopy(BitConverter.GetBytes(0x31534345u),0,publicBlob,0,4);Buffer.BlockCopy(BitConverter.GetBytes(32u),0,publicBlob,4,4);Buffer.BlockCopy(LibretroCoreSigningPublicKey,1,publicBlob,8,64);
+            byte[] rawSignature=new byte[64];Buffer.BlockCopy(signature,signatureOffset,rawSignature,0,64);
+            using(var key=System.Security.Cryptography.CngKey.Import(publicBlob,System.Security.Cryptography.CngKeyBlobFormat.EccPublicBlob))
+            using(var verifier=new System.Security.Cryptography.ECDsaCng(key))if(!verifier.VerifyHash(signedDigest,rawSignature))throw new Exception("A assinatura criptografica do core e invalida: "+coreName+".");
+        }
+    }
+    static void PrepareComponents(string root,string addon,bool bootstrap,bool prepareRetroArch,bool downloadCores,Action<int,string> report){
+        string data=Path.Combine(addon,"Dados"),hydra=Path.Combine(root,"hydra.exe"),ra=Path.Combine(addon,"Sistemas","RetroArch"),downloads=Path.Combine(ra,"downloads"),coresDir=Path.Combine(ra,"cores");
+        Directory.CreateDirectory(data);
+        var systems=new List<string>();var missing=new List<string>();var hashes=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);bool hydraBootstrapped=false;
+        if(bootstrap && File.Exists(hydra) && !(Directory.Exists(Path.Combine(root,"roms"))&&Directory.Exists(Path.Combine(root,"cores")))){
+            Process.Start(new ProcessStartInfo(hydra){WorkingDirectory=root,UseShellExecute=true});hydraBootstrapped=true;
+            string marker=Path.Combine(data,"hydra-bootstrap.json");File.WriteAllText(marker,Json.Serialize(new{Launched=DateTime.Now.ToString("s"),HydraRoot=root}),new UTF8Encoding(true));
+            for(int i=0;i<20;i++){if(Directory.Exists(Path.Combine(root,"roms"))&&Directory.Exists(Path.Combine(root,"cores")))break;System.Threading.Thread.Sleep(1000);}
+        }
+        string roms=Path.Combine(root,"roms");
+        if(Directory.Exists(roms))foreach(string dir in Directory.GetDirectories(roms)){string id=CoreSystem(Path.GetFileName(dir));if(id!=null&&!systems.Contains(id))systems.Add(id);}
+        if((prepareRetroArch||downloadCores)&&systems.Count>0)Directory.CreateDirectory(coresDir);
+        System.Net.ServicePointManager.SecurityProtocol=System.Net.SecurityProtocolType.Tls12;
+        if(prepareRetroArch){Directory.CreateDirectory(downloads);string setup=Path.Combine(downloads,"RetroArch-Win64-setup.exe");if(File.Exists(setup)){hashes["RetroArch-Win64-setup.exe"]=FileSha256(setup);if(!hashes["RetroArch-Win64-setup.exe"].Equals(RetroArchSetupSha256,StringComparison.OrdinalIgnoreCase))throw new Exception("O instalador do RetroArch nao passou pela verificacao SHA-256.");}else{Report(report,84,"Baixando instalador oficial do RetroArch...");hashes["RetroArch-Win64-setup.exe"]=DownloadComponentFile(RetroArchSetup,setup,RetroArchSetupSha256);}}
+        if(downloadCores){Directory.CreateDirectory(downloads);foreach(string id in systems){string core=CoreMap[id],target=Path.Combine(coresDir,core);if(File.Exists(target)){continue;}string zip=Path.Combine(downloads,core+".zip"),signature=Path.Combine(downloads,core+".sig");string coreBase="https://buildbot.libretro.com/nightly/windows/x86_64/latest/";Report(report,85,"Baixando core "+id+"...");hashes[core+".zip"]=DownloadComponentFile(coreBase+core+".zip",zip,null);hashes[core+".sig"]=DownloadComponentFile(coreBase+core+".sig",signature,null);using(var archive=ZipFile.OpenRead(zip)){ZipArchiveEntry found=null;foreach(var entry in archive.Entries)if(string.Equals(entry.Name,core,StringComparison.OrdinalIgnoreCase)){if(found!=null)throw new Exception("O pacote do core "+id+" contem DLL duplicado.");found=entry;}if(found==null)throw new Exception("O pacote do core "+id+" nao contem "+core+".");string tempCore=Path.Combine(Path.GetTempPath(),"trs-core-"+Guid.NewGuid().ToString("N")+".dll");try{using(var input=found.Open())using(var output=File.Create(tempCore))input.CopyTo(output);VerifyLibretroCoreSignature(tempCore,core,signature);if(File.Exists(target))File.Delete(target);File.Move(tempCore,target);}finally{if(File.Exists(tempCore))File.Delete(tempCore);}}}}
+        foreach(string id in systems)if(!File.Exists(Path.Combine(coresDir,CoreMap[id])))missing.Add(id);
+        string components=Path.Combine(data,"componentes.json");File.WriteAllText(components,Json.Serialize(new{HydraPresent=File.Exists(hydra),HydraBootstrapped=hydraBootstrapped,RetroArchRoot=ra,RetroArchDownloaded=File.Exists(Path.Combine(downloads,"RetroArch-Win64-setup.exe")),RetroArchEnabled=File.Exists(Path.Combine(ra,"retroarch.exe")),Systems=systems,MissingCores=missing,DownloadedSha256=hashes,Updated=DateTime.Now.ToString("s")}),new UTF8Encoding(true));
     }
     static void CreateShortcut(string root)
     {

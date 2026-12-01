@@ -1,7 +1,9 @@
+param([string]$OutputDirectory)
 $ErrorActionPreference='Stop'
-$project=Split-Path $PSScriptRoot;$out=Join-Path $project 'dist'
+$project=Split-Path $PSScriptRoot;$out=if($OutputDirectory){[IO.Path]::GetFullPath($OutputDirectory)}else{Join-Path $project 'dist'}
+$Version='1.5.24'
 Add-Type -AssemblyName System.IO.Compression,System.IO.Compression.FileSystem
-$zipPath=Join-Path $out 'TarginoRetroStation-1.5.23-Fontes.zip'
+$zipPath=Join-Path $out ('TarginoRetroStation-'+$Version+'-Fontes.zip')
 $stream=[IO.File]::Open($zipPath,[IO.FileMode]::CreateNew)
 $zip=New-Object IO.Compression.ZipArchive($stream,[IO.Compression.ZipArchiveMode]::Create)
 try{
