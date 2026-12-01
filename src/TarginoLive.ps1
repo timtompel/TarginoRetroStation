@@ -27,15 +27,20 @@ function HydraLiveTick($entry){
         if($script:HydraLivePrefs.AutoRemember){
             if(-not [TarginoLiveWindow]::StartWatching($handle,$entry.Proc.Id) -and -not $entry.LiveWatchError){Log 'AVISO' 'Windows nao permitiu observar o ajuste manual da janela do Hydra.';$entry.LiveWatchError=$true}
         }else{[TarginoLiveWindow]::StopWatching($entry.Proc.Id)}
-        if($entry.LiveInitialized){
-            # Capture a ultima dimensao escolhida pelo usuario antes de reaplicar
-            # o perfil; assim o RetroArch nao volta imediatamente ao tamanho anterior.
-            HydraLiveObserve $entry
-            if($entry.LiveWindow -and -not $entry.Hydra -and -not [TarginoLiveWindow]::IsSizing($handle)){
-                $p=$script:HydraLivePrefs;$dimensions=HydraLiveDimensions $p
-                $status=[TarginoLiveWindow]::Apply($handle,$entry.Proc.Id,[int]$dimensions.Width,[int]$dimensions.Height,[bool]$p.Center,[int]$p.X,[int]$p.Y)
-                if($status -notin @('unchanged','not-visible') -and $entry.LiveStatus -ne $status){Log 'INFO' ('Perfil RetroArch reaplicado: '+$status+'; area cliente '+$dimensions.Width+'x'+$dimensions.Height);$entry.LiveStatus=$status}
-            }
+		if($entry.LiveInitialized){
+			# Capture a ultima dimensao escolhida pelo usuario antes de reaplicar
+			# o perfil; assim o RetroArch nao volta imediatamente ao tamanho anterior.
+			HydraLiveObserve $entry
+			if($entry.LiveWindow -and -not $entry.Hydra -and -not [TarginoLiveWindow]::IsSizing($handle)){
+				$p=$script:HydraLivePrefs;$dimensions=HydraLiveDimensions $p
+				# Depois da primeira aplicacao, preserve a posicao atual. Reusar Center aqui
+				# fazia a janela voltar ao centro sempre que o ciclo live reaplicava o perfil.
+				$current=[TarginoLiveWindow]::Measure($handle,$entry.Proc.Id)
+				if($current){
+					$status=[TarginoLiveWindow]::Apply($handle,$entry.Proc.Id,[int]$dimensions.Width,[int]$dimensions.Height,$false,[int]$current.X,[int]$current.Y)
+					if($status -notin @('unchanged','not-visible') -and $entry.LiveStatus -ne $status){Log 'INFO' ('Perfil RetroArch reaplicado sem recentralizar: '+$status+'; area cliente '+$dimensions.Width+'x'+$dimensions.Height);$entry.LiveStatus=$status}
+				}
+			}
             return
         }
         if((-not $entry.CoreSeen -and $entry.Start -and ((Get-Date)-$entry.Start).TotalSeconds -lt 2) -or [TarginoLiveWindow]::IsSizing($handle)){return}
