@@ -1,12 +1,38 @@
-## Targino RetroStation v1.5.25 — Versão Estável
+Targino RetroStation v1.5.26
 
-### Novidades e Correções
-- **BIOS automática no modo RetroArch D3D11:** ao abrir jogos pelo fallback do RetroArch (como PS2 e Saturn), o launcher agora aponta automaticamente system_directory para a pasta ios do Hydra (etroarch-window-overrides.cfg), garantindo detecção imediata das BIOS sem alterar a configuração global do RetroBat.
-- **Canal de Hotfix Silencioso Assinado:** implementado suporte a atualizações rápidas de scripts .ps1 assinadas com RSA-3072 (hotfix.json + hotfix.zip), permitindo corrigir bugs leves automaticamente em segundo plano sem precisar baixar um novo instalador completo.
-- **Limpeza e estabilidade:** removidos arquivos temporários antigos de src\ e validada a sintaxe de todos os módulos PowerShell.
+Release de estabilidade e melhorias visuais
 
-### Arquivos desta Release
-- TarginoRetroStation-1.5.25-Setup.exe — Instalador completo offline
-- TarginoRetroStation-1.5.25-WebSetup.exe — Instalador web leve
-- TarginoRetroStation-1.5.25-Arquivos.zip — Pacote portátil de arquivos
-- update.json — Manifesto assinado para atualização automática
+Destaques
+- Novo splash screen em video na inicializacao, exibido em tela cheia com proporcao preservada.
+- O splash pode ser ignorado com Esc e encerra automaticamente ao final da reproducao, com limite de seguranca para evitar bloqueios.
+- O arquivo de midia agora acompanha o pacote compilado em src/Midia/splash_tr.mp4.
+
+Interface e navegacao
+- Reorganizacao dos cards horizontais dos sistemas para aproveitar melhor a largura disponivel.
+- Logos dos sistemas exibidas em tamanho maior, completas e sem deformacao, preservando proporcao e transparencia.
+- Carregamento direto das artes originais, sem o antigo enquadramento quadrado que reduzia a leitura.
+- Ajustes nos icones vetoriais de configuracao, musica e setas de navegacao.
+- Remocao de caracteres Unicode problematicos em menus e textos que apareciam corrompidos em algumas instalacoes.
+- Remocao de definicoes duplicadas e comandos obsoletos que podiam causar comportamento inconsistente.
+
+Desempenho de artes
+- Criacao de cache para o recorte transparente das logos, reduzindo o custo da rolagem.
+- Reducao do trabalho executado durante a movimentacao dos cards para deixar a transicao mais leve.
+- O reprocessamento automatico de artes com falha foi desativado para evitar repeticoes, consumo desnecessario e travamentos.
+- O reprocessamento manual continua disponivel quando o usuario quiser tentar novamente uma arte.
+
+Atualizacoes
+- Tratamento das respostas HTTP 403 e de rate limit da API do GitHub sem popup bloqueante.
+- Falhas temporarias de consulta ou download agora sao tratadas de forma nao bloqueante, permitindo continuar usando o launcher.
+- Mantida a validacao de integridade e assinatura do manifesto de atualizacao antes da instalacao.
+- Removida a chamada obsoleta Update-HydraSystem.
+
+Integridade da release
+- Instalador, pacote de arquivos, pacote de fontes e manifesto sao gerados com a versao 1.5.26.
+- Os artefatos da release devem ser conferidos pelos hashes SHA-256 fornecidos junto ao pacote.
+- Esta etapa prepara e valida os artefatos localmente. Nenhum arquivo foi publicado no GitHub por este processo.
+
+Observacoes
+- O Targino RetroStation continua sendo um complemento para uma instalacao existente do Hydra.
+- O instalador nao inclui jogos, BIOS ou arquivos privados do usuario.
+- Para atualizar uma instalacao existente, mantenha seus backups e dados pessoais antes de executar o instalador.

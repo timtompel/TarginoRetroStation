@@ -130,7 +130,7 @@ function Invoke-FrontendHotfixCheck([string]$Root,[string]$AppDir,[string]$Insta
     if(Test-Path -LiteralPath $stage){Remove-Item -LiteralPath $stage -Recurse -Force}
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::ExtractToDirectory($zipPath,$stage)
-    $allowedExt=@('.ps1','.html','.json','.txt','.ico')
+    $allowedExt=@('.ps1','.html','.json','.txt','.ico','.png')
     $files=Get-ChildItem -LiteralPath $stage -Recurse -File
     if($files.Count -eq 0){throw 'Pacote de hotfix vazio.'}
     foreach($f in $files){

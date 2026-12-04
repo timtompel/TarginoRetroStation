@@ -1,13 +1,13 @@
 param([string]$OutputDirectory)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot
-$version = '1.5.25'
+$version = '1.5.26'
 $out=if($OutputDirectory){[IO.Path]::GetFullPath($OutputDirectory)}else{Join-Path $project 'dist'}
 $stage=Join-Path $project ('build\'+[guid]::NewGuid().ToString('N'))
 $addon=Join-Path $stage 'TarginoRetroStation'
 [void][IO.Directory]::CreateDirectory($addon);[void][IO.Directory]::CreateDirectory($out)
 $csc=Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-Copy-Item -Path (Join-Path $project 'src\*') -Destination $addon
+Copy-Item -Path (Join-Path $project 'src\*') -Destination $addon -Recurse -Force
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Dados'))
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Marca'))
 foreach($name in @('avatar.png','banner.png','fundo.jpg')){Copy-Item -LiteralPath (Join-Path $project ('assets\'+$name)) -Destination (Join-Path $addon 'Marca')}

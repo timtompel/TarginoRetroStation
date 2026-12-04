@@ -1,4 +1,4 @@
-﻿# Pure matching/cache rules shared by the UI and the artwork worker.
+# Pure matching/cache rules shared by the UI and the artwork worker.
 function Get-HydraArtworkQueryTitle([string]$name){
     $name=$name -replace '(?i)\.png$',''
     $name=$name -replace '(?i)\s*\.(?:sfc|smc|sms|nes|md|bin)\s*$',''
@@ -129,7 +129,9 @@ function Test-HydraArtworkRetryDue($entry,[string]$name=''){
     if(-not $entry){return $false}
     if($entry.Status -eq 'error'){
         if($entry.TransportVersion -ne 3){return $true}
-        $minutes=30
+        # Falhas atuais não são reconsultadas em todo início do launcher.
+        # A ação "Tentar novamente artes pendentes" continua fazendo a limpeza manual.
+        return $false
     }elseif($entry.Status -eq 'fallback'){
         if($entry.MatchingVersion -ne 4){return $true}
         if($name -and $entry.MatchName -cne (Normalize-HydraArtworkTitle $name)){return $true}

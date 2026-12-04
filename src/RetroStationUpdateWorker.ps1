@@ -60,8 +60,12 @@ try{
 }catch [OperationCanceledException]{
     exit 0
 }catch{
-    [IO.File]::WriteAllText((Join-Path $Job 'error.txt'),$_.Exception.Message)
-    if(-not $Automatic){[void][Windows.Forms.MessageBox]::Show('Nao foi possivel verificar/baixar a atualizacao. Nada foi instalado.'+"`r`n"+$_.Exception.Message,'Targino RetroStation','OK','Warning')}
+    $errorText = "$($_.Exception.Message)"
+    [IO.File]::WriteAllText((Join-Path $Job 'error.txt'),$errorText)
+    # Falhas temporarias do endpoint publico (especialmente 403/rate limit)
+    # nao podem impedir a abertura nem interromper o uso do launcher.
+    $isForbidden = ($errorText -match '(?i)\b403\b|proibido|forbidden|rate limit')
+    if(-not $Automatic -and -not $isForbidden){[void][Windows.Forms.MessageBox]::Show('Nao foi possivel verificar/baixar a atualizacao. Nada foi instalado.'+"`r`n"+$errorText,'Targino RetroStation','OK','Warning')}
     exit 1
 }finally{
     [IO.File]::WriteAllText((Join-Path $Job 'completed'),[datetime]::UtcNow.ToString('o'))

@@ -1,5 +1,5 @@
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-$AppVer = '1.5.25'
+﻿Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$AppVer = '1.5.26'
 $script:T0 = [Diagnostics.Stopwatch]::StartNew()      # tempo de abertura (vai para o log e para o diagnóstico)
 # O Launcher.ps1 fica em TarginoRetroStation\; a pasta do launcher ($Root) é a de cima (onde ficam só o executável e Jogos\).
 #  Tudo é relativo a $Root: a pasta pode ser copiada para outro HD ou renomeada.
@@ -37,6 +37,48 @@ function EarlySplashClose {
     $e = $script:EarlySplash; $script:EarlySplash = $null
     if ($e) { try { $e.Timer.Stop(); $e.Timer.Dispose(); $e.Form.Close(); $e.Form.Dispose() } catch { } }
 }
+function VideoSplashOpen {
+    $videoPath = Join-Path $Arq 'Midia\splash_tr.mp4'
+    if (-not [IO.File]::Exists($videoPath)) { return }
+    try {
+        Add-Type -AssemblyName PresentationCore,PresentationFramework,WindowsBase
+        $media = New-Object System.Windows.Controls.MediaElement
+        $media.LoadedBehavior = [System.Windows.Controls.MediaState]::Manual
+        $media.UnloadedBehavior = [System.Windows.Controls.MediaState]::Stop
+        $media.Stretch = [System.Windows.Media.Stretch]::Uniform
+        $media.IsMuted = $false
+        $media.Source = New-Object System.Uri($videoPath)
+
+        $win = New-Object System.Windows.Window
+        $win.WindowStyle = [System.Windows.WindowStyle]::None
+        $win.ResizeMode = [System.Windows.ResizeMode]::NoResize
+        $win.WindowState = [System.Windows.WindowState]::Maximized
+        $win.ShowInTaskbar = $false
+        $win.Topmost = $true
+        $win.Background = [System.Windows.Media.Brushes]::Black
+        $win.Title = 'Targino RetroStation'
+        $win.Content = $media
+        $media.Tag = $win
+        $media.Add_MediaEnded({ param($sender, $args) try { $sender.Stop() } catch {} ; $sender.Tag.Close() })
+        $media.Add_MediaFailed({ param($sender, $args) try { $sender.Stop() } catch {} ; $sender.Tag.Close() })
+        $win.Add_KeyDown({ param($sender, $args) if ($args.Key -eq [System.Windows.Input.Key]::Escape) { $sender.Close() } })
+        $win.Add_ContentRendered({ param($sender, $args) $media.Play() })
+
+        $guard = New-Object System.Windows.Threading.DispatcherTimer
+        $guard.Interval = [TimeSpan]::FromSeconds(120)
+        $guard.Tag = $win
+        $guard.Add_Tick({ param($sender, $args) $sender.Stop(); $sender.Tag.Close() })
+        $guard.Start()
+        try { [void]$win.ShowDialog() } finally {
+            $guard.Stop()
+            try { $media.Stop() } catch {}
+            try { $win.Close() } catch {}
+        }
+    } catch {
+        try { Log 'AVISO' "Splash de video indisponivel: $($_.Exception.Message)" } catch {}
+    }
+}
+VideoSplashOpen
 function Mark([string]$name) { try { Log 'INFO' "Marco: $name (a $($script:T0.ElapsedMilliseconds) ms do inicio)" } catch { } }      # tempos por etapa, para o log mostrar onde a abertura demora
 # EarlySplashOpen   # DESLIGADA na 1.5.13 (teste): suspeita de interferir no ciclo de vida da janela principal. EarlySplashSet/Close ficam inertes sem ela.
 function ArqDir($nm) { [IO.Path]::Combine($Arq, $nm) }
@@ -2655,7 +2697,7 @@ public sealed class CoverLoader : IDisposable
             {
                 using (Graphics g = Graphics.FromImage(bmp))
                 {
-                    g.Clear(Color.FromArgb(40, 40, 40));
+                    g.Clear(Color.FromArgb(195, 11, 16, 28));
                     g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
                     float w = src.Width, h = src.Height;
                     if (fit == "Preencher")
