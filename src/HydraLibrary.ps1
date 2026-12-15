@@ -66,8 +66,10 @@ function HydraInitializeLibrary {
         $color=switch($manifest.id){'snes'{'#AB85FF'}'genesis'{'#3289FF'}'sms'{'#EF584C'}'gamegear'{'#52B6FF'}'n64'{'#4DC98B'}default{'#49C4E5'}}
         $systemName=switch($manifest.id){'ps2'{'PlayStation 2'}'psx'{'PlayStation'}'snes'{'Super Nintendo'}'nes'{'Nintendo Entertainment System'}'n64'{'Nintendo 64'}'gba'{'Game Boy Advance'}'gameboy'{'Game Boy'}'gameboycolor'{'Game Boy Color'}'gamegear'{'Game Gear'}'sms'{'Master System'}'neogeo'{'Neo Geo'}'pce'{'PC Engine'}'megacd'{'Mega-CD / Sega CD'}'3do'{'3DO'}default{HydraDisplayTitle $manifest.name}}
         $path='TarginoRetroStation\Midia\Sistemas\'+$manifest.id+'.png'
+        $readyCard='TarginoRetroStation\Marca\SistemasCards\'+$manifest.id+'.png'
+        $coverPath=if([IO.File]::Exists((Full $readyCard))){$readyCard}else{$path}
         $script:HydraSystemCards += [pscustomobject]@{
-            Id=('system-'+$manifest.id);Name=$systemName;Exe='hydra.exe';Args='';Cover=$path;Shot='';Version=($systemGames.Count.ToString()+' jogos')
+            Id=('system-'+$manifest.id);Name=$systemName;Exe='hydra.exe';Args='';Cover=$coverPath;Shot='';Version=($systemGames.Count.ToString()+' jogos')
             Link='';Desc=("$($manifest.name)`n$($systemGames.Count) jogos disponiveis`nCore: $($manifest.library)`n`nPressione A / Enter para abrir este sistema.")
             ImgName='';Archive='';Added='';HydraKind='system';HydraSystem=$folder;HydraSystemId=$manifest.id
         }
