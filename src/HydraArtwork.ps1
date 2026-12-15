@@ -113,6 +113,7 @@ function Write-Card($item,[string]$imagePath,[bool]$official){
             $g.DrawString($label,$font,$textBrush,(New-Object Drawing.RectangleF(25,410,430,110)),$format)
             $g.DrawString('ARTE DO SISTEMA',$small,$muted,(New-Object Drawing.RectangleF(30,580,420,40)),$format)
         }elseif(-not $official){$g.DrawString('ARTE INDISPONIVEL',$small,$muted,(New-Object Drawing.RectangleF(30,580,420,40)),$format)}
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest))
         $tmp=$dest+'.tmp';$bitmap.Save($tmp,[Drawing.Imaging.ImageFormat]::Png)
         [IO.File]::Copy($tmp,$dest,$true);[IO.File]::Delete($tmp)
     } finally {
@@ -148,6 +149,7 @@ try {
     foreach($item in $items){
         $dest=Join-Path $Root $item.Path
         if(-not(Test-Path -LiteralPath $dest)){
+          try{
             $original='';$entry=$state[$item.Key]
             if($entry -and $entry.Source){
                 $hash=Get-TarginoStringSHA256 ($entry.Source)
@@ -156,6 +158,7 @@ try {
             }
             Write-Card $item $original ([bool]$original)
             if(-not $original -and $entry -and $entry.Status -eq 'downloaded' -and $entry.Source){$recover[$item.Key]=$entry.Source}
+          }catch{ }
         }
         $done++;if(($done % 25)-eq 0){Save-Progress 'Preparando artes locais' $done $items.Count}
     }
@@ -191,7 +194,7 @@ try {
                     $candidate=Join-Path $media ('Originais\'+$hash+'.png')
                     if(Test-Path -LiteralPath $candidate){$cached=$candidate}
                 }
-                Write-Card $item $cached ([bool]$cached)
+                try{Write-Card $item $cached ([bool]$cached)}catch{Write-Card $item '' $false}
                 $state[$key] | Add-Member NoteProperty StyleVersion $expectedStyle -Force
                 Save-State
             }
