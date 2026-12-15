@@ -18,14 +18,18 @@ Copy-Item -Path (Join-Path $project 'src\*') -Destination $addon -Recurse -Force
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Marca'))
 foreach($name in @('avatar.png','banner.png','fundo.jpg')){Copy-Item -LiteralPath (Join-Path $project ('assets\'+$name)) -Destination (Join-Path $addon 'Marca')}
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Marca\Sistemas'))
-Copy-Item -Path (Join-Path $project 'assets\sistemas\*.png') -Destination (Join-Path $addon 'Marca\Sistemas')
+# As logos vivem no repositorio em base64 (.png.b64); o build decodifica para PNG de verdade.
+foreach($b64 in Get-ChildItem -Path (Join-Path $project 'assets\sistemas\*.png.b64')){
+    $pngName=$b64.Name.Substring(0,$b64.Name.Length-4)
+    [IO.File]::WriteAllBytes((Join-Path $addon ('Marca\Sistemas\'+$pngName)),[Convert]::FromBase64String([IO.File]::ReadAllText($b64.FullName)))
+}
 # Cards de sistema prontos (logo oficial sobre fundo do tema), gerados no build:
 # a tela de sistemas nao depende do worker de artes para mostrar as logos.
 Add-Type -AssemblyName System.Drawing
 $cardsDir=Join-Path $addon 'Marca\SistemasCards'
 [void][IO.Directory]::CreateDirectory($cardsDir)
 $cardColors=@{'snes'='#AB85FF';'genesis'='#3289FF';'sms'='#EF584C';'gamegear'='#52B6FF';'n64'='#4DC98B'}
-foreach($logoFile in Get-ChildItem -Path (Join-Path $project 'assets\sistemas\*.png')){
+foreach($logoFile in Get-ChildItem -Path (Join-Path $addon 'Marca\Sistemas\*.png')){
     $bitmap=New-Object Drawing.Bitmap(480,680)
     $g=[Drawing.Graphics]::FromImage($bitmap)
     $brush=$null;$accent=$null;$image=$null
