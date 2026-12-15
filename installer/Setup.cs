@@ -56,7 +56,7 @@ public class Installer : Form
     }
     Installer()
     {
-        Text="Instalar Targino RetroStation 1.5.25";
+        Text="Instalar Targino RetroStation 1.5.26";
         Size=new Size(760,590); MinimumSize=Size; MaximumSize=Size;
         Icon=Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
         StartPosition=FormStartPosition.CenterScreen; FormBorderStyle=FormBorderStyle.FixedDialog; MaximizeBox=false;
@@ -67,7 +67,7 @@ public class Installer : Form
         AddWebLink(this,"Site oficial do Hydra",HydraSite,28,166,230);
         AddWebLink(this,"Baixar hydra.exe",HydraDownload,280,166,300);
         AddLabel("Pasta do Hydra (deve conter hydra.exe)",28,187,630,24,10,Color.White);
-        destination=new TextBox{Left=28,Top=215,Width=530,Text=Directory.Exists(@"D:\Games\hydra")?@"D:\Games\hydra":""};Controls.Add(destination);
+        destination=new TextBox{Left=28,Top=215,Width=530,Text=""};Controls.Add(destination);
         browse=new Button{Left=570,Top=213,Width=112,Height=31,Text="Procurar..."};Controls.Add(browse);
         browse.Click+=delegate{using(var dialog=new FolderBrowserDialog()){dialog.Description="Escolha a pasta do Hydra ja instalado";dialog.SelectedPath=destination.Text;if(dialog.ShowDialog(this)==DialogResult.OK)destination.Text=dialog.SelectedPath;}};
         shortcut=new CheckBox{Left=28,Top=264,Width=700,Height=25,Text="Criar atalho Targino RetroStation na area de trabalho",Checked=true};Controls.Add(shortcut);

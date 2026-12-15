@@ -15,3 +15,8 @@ build/
 *.iso
 *.chd
 *.bin
+
+# Pacotes e snapshots locais (o historico do Git ja guarda as versoes)
+*.zip
+_pacote*/
+relatorio-*.txt
