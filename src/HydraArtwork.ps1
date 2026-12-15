@@ -97,7 +97,7 @@ function Write-Card($item,[string]$imagePath,[bool]$official){
         $format=New-Object Drawing.StringFormat;$format.Alignment='Center';$format.LineAlignment='Center';$format.Trimming='EllipsisWord'
         # Titles and system labels belong to the UI, not baked into artwork.
         if($imagePath -and (Test-Path -LiteralPath $imagePath)){
-            $image=[Drawing.Image]::FromFile($imagePath)
+            $stream=New-Object IO.MemoryStream(,[IO.File]::ReadAllBytes($imagePath));try{$loaded=[Drawing.Image]::FromStream($stream);$image=New-Object Drawing.Bitmap($loaded);$loaded.Dispose()}finally{$stream.Dispose()}
             $target=if($neutral){New-Object Drawing.RectangleF(70,130,340,250)}elseif($item.Kind -eq 'system'){New-Object Drawing.RectangleF(50,80,380,520)}else{New-Object Drawing.RectangleF(12,16,456,648)}
             $scale=[Math]::Min($target.Width/$image.Width,$target.Height/$image.Height)
             $w=[single]($image.Width*$scale);$h=[single]($image.Height*$scale)

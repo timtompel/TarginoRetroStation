@@ -29,7 +29,7 @@ foreach($logoFile in Get-ChildItem -Path (Join-Path $project 'assets\sistemas\*.
         $g.FillRectangle($brush,$rect);$g.SmoothingMode='AntiAlias';$g.InterpolationMode='HighQualityBicubic'
         $hex=if($cardColors.ContainsKey($logoFile.BaseName)){$cardColors[$logoFile.BaseName]}else{'#49C4E5'}
         $accent=New-Object Drawing.SolidBrush([Drawing.ColorTranslator]::FromHtml($hex));$g.FillRectangle($accent,0,0,480,8)
-        $image=[Drawing.Image]::FromFile($logoFile.FullName)
+        $stream=New-Object IO.MemoryStream(,[IO.File]::ReadAllBytes($logoFile.FullName));try{$loaded=[Drawing.Image]::FromStream($stream);$image=New-Object Drawing.Bitmap($loaded);$loaded.Dispose()}finally{$stream.Dispose()}
         $scale=[Math]::Min(380/$image.Width,520/$image.Height)
         $w=[single]($image.Width*$scale);$h=[single]($image.Height*$scale)
         $g.DrawImage($image,([single]((480-$w)/2)),([single]((680-$h)/2)),$w,$h)
