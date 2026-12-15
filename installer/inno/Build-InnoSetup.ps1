@@ -22,6 +22,7 @@ Copy-Item -LiteralPath (Join-Path $project 'assets\layout.template.json') -Desti
 Copy-Item -LiteralPath (Join-Path $project 'installer\retroarch-fallback.json') -Destination (Join-Path $addon 'Dados')
 Copy-Item -LiteralPath (Join-Path $project 'docs\Manual.html') -Destination $addon
 Copy-Item -LiteralPath (Join-Path $project 'README.md') -Destination (Join-Path $addon 'LEIA-ME.txt')
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'TermoDeUso.txt') -Destination (Join-Path $addon 'TERMO-DE-USO.txt')
 & $csc /nologo /target:library /platform:x64 /optimize+ /r:System.Web.Extensions.dll ('/out:'+(Join-Path $addon 'HydraDirectBridge.dll')) (Join-Path $addon 'HydraDirectBridge.cs')
 if($LASTEXITCODE -ne 0){throw 'Falha ao compilar adaptador'}
 foreach($file in Get-ChildItem -LiteralPath $addon -Filter '*.ps1'){

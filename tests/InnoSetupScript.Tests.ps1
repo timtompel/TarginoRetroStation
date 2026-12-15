@@ -9,7 +9,8 @@ foreach($required in @(
     'onlyifdoesntexist uninsneveruninstall',
     'Excludes: "Dados\*"',
     'desktopicon',
-    'WizardForm.SelectDirLabel.Caption'
+    'WizardForm.SelectDirLabel.Caption',
+    'LicenseFile=TermoDeUso.txt'
 )){
     if(-not $iss.Contains($required)){throw ('Inno Setup sem item obrigatorio: '+$required)}
 }
