@@ -1,4 +1,4 @@
-param([string]$OutputDirectory)
+﻿param([string]$OutputDirectory)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot
 $version = '1.5.26'
@@ -11,6 +11,8 @@ Copy-Item -Path (Join-Path $project 'src\*') -Destination $addon -Recurse -Force
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Dados'))
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Marca'))
 foreach($name in @('avatar.png','banner.png','fundo.jpg')){Copy-Item -LiteralPath (Join-Path $project ('assets\'+$name)) -Destination (Join-Path $addon 'Marca')}
+[void][IO.Directory]::CreateDirectory((Join-Path $addon 'Marca\Sistemas'))
+Copy-Item -LiteralPath (Join-Path $project 'assets\sistemas\*.png') -Destination (Join-Path $addon 'Marca\Sistemas')
 Copy-Item -LiteralPath (Join-Path $project 'assets\Launcher.ico') -Destination $addon
 Copy-Item -LiteralPath (Join-Path $project 'assets\layout.template.json') -Destination (Join-Path $addon 'Dados')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'retroarch-fallback.json') -Destination (Join-Path $addon 'Dados')

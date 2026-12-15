@@ -177,9 +177,13 @@ try {
                 }
                 Save-State
             }
-            $expectedStyle=Get-HydraArtworkStyleVersion $state[$key]
+            $expectedStyle=Get-HydraArtworkStyleVersion $state[$key] $item.Kind
             if($state[$key].StyleVersion -ne $expectedStyle){
                 $cached=''
+                if($item.Kind -eq 'system'){
+                    $shippedLogo=Join-Path $PSScriptRoot ('Marca\Sistemas\'+$item.SystemId+'.png')
+                    if([IO.File]::Exists($shippedLogo)){$cached=$shippedLogo}
+                }
                 if($state[$key].Source){
                     $hash=Get-TarginoStringSHA256 ($state[$key].Source)
                     $candidate=Join-Path $media ('Originais\'+$hash+'.png')
@@ -194,13 +198,18 @@ try {
         $status='fallback';$source='';$errorText=''
         try {
             if($item.Kind -eq 'system'){
-                $source='https://raw.githubusercontent.com/libretro/retroarch-assets/master/xmb/monochrome/png/'+[Uri]::EscapeDataString($item.Repository)+'.png'
+                $shippedLogo=Join-Path $PSScriptRoot ('Marca\Sistemas\'+$item.SystemId+'.png')
+                if([IO.File]::Exists($shippedLogo)){$source='local:Marca/Sistemas/'+$item.SystemId+'.png'}
+                else{$source='https://raw.githubusercontent.com/libretro/retroarch-assets/master/xmb/monochrome/png/'+[Uri]::EscapeDataString($item.Repository)+'.png'}
             }else{
                 $supplemental=Get-HydraSupplementalArtwork $item.SystemId $item.Name
                 try{$source=Find-Boxart $item}catch{if(-not $supplemental){throw}}
                 if(-not $source -and $supplemental){$source=$supplemental}
             }
-            if($source){
+            if($source -like 'local:*'){
+                Write-Card $item $shippedLogo $true
+                $status='downloaded'
+            }elseif($source){
                 $name=Get-TarginoStringSHA256 ($source)
                 $original=Join-Path $media ('Originais\'+$name+'.png')
                 Get-Asset $source $original
@@ -209,8 +218,8 @@ try {
             }
         }catch{$status='error';$errorText=$_.Exception.Message}
         if($status -ne 'downloaded'){Write-Card $item '' $false}
-        $sourceKind=if($status -ne 'downloaded' -and $item.Kind -eq 'game'){'platform-neutral'}elseif($source -like 'https://archive3do.com/*'){'platform-screenshot'}else{'boxart'}
-        $state[$key]=@{Status=$status;Path=$item.Path;Source=$source;SourceKind=$sourceKind;Error=$errorText;Checked=[datetime]::UtcNow.ToString('o');StyleVersion=$(if($status -eq 'downloaded'){2}else{3});TransportVersion=$script:assetTransportVersion;MatchingVersion=5;MatchName=(Normalize-Title $item.Name);Reason=$(if($status -eq 'fallback'){'not-in-platform-index'}elseif($sourceKind -eq 'platform-screenshot'){'supplemental-gameplay-image'}else{''})}
+        $sourceKind=if($source -like 'local:*'){'system-logo'}elseif($status -ne 'downloaded' -and $item.Kind -eq 'game'){'platform-neutral'}elseif($source -like 'https://archive3do.com/*'){'platform-screenshot'}else{'boxart'}
+        $state[$key]=@{Status=$status;Path=$item.Path;Source=$source;SourceKind=$sourceKind;Error=$errorText;Checked=[datetime]::UtcNow.ToString('o');StyleVersion=$(if($item.Kind -eq 'system'){4}elseif($status -eq 'downloaded'){2}else{3});TransportVersion=$script:assetTransportVersion;MatchingVersion=5;MatchName=(Normalize-Title $item.Name);Reason=$(if($status -eq 'fallback'){'not-in-platform-index'}elseif($sourceKind -eq 'platform-screenshot'){'supplemental-gameplay-image'}else{''})}
         $done++;Save-State;Save-Progress 'Baixando capas e logos' $done $items.Count
     }
     Save-State -Force
