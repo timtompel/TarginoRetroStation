@@ -20,3 +20,6 @@ build/
 *.zip
 _pacote*/
 relatorio-*.txt
+
+# Emuladores avulsos nao fazem parte do projeto (so Hydra + RetroArch)
+src/Emuladores/
