@@ -77,7 +77,7 @@ function Write-Card($item,[string]$imagePath,[bool]$official){
         if($platform -and $platform.Source){
             $iconHash=Get-TarginoStringSHA256 ($platform.Source)
             $icon=Join-Path $media ('Originais\'+$iconHash+'.png')
-            if([IO.File]::Exists($icon)){$imagePath=$icon}
+            if(-not $imagePath -and [IO.File]::Exists($icon)){$imagePath=$icon}
         }
     }
     $dest=Join-Path $Root $item.Path
