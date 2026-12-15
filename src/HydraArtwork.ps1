@@ -12,7 +12,7 @@ foreach($dir in @($media,(Join-Path $media 'Sistemas'),(Join-Path $media 'Capas'
 $requests=Get-Content -LiteralPath (Join-Path $data 'hydra-midia-pedidos.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $indexPath=Join-Path $data 'hydra-midia-indice.json'
 $state=@{}; $status=@{}
-$script:downloads=0; $script:assetTransportVersion=3
+$script:downloads=0; $script:assetTransportVersion=4
 $script:stateWriteClock=[Diagnostics.Stopwatch]::StartNew()
 $script:progressWriteClock=[Diagnostics.Stopwatch]::StartNew()
 function Asset-RetryDue($entry){
@@ -71,11 +71,13 @@ function Normalize-Title([string]$name){
 function Write-Card($item,[string]$imagePath,[bool]$official){
     $neutral=(-not $official -and $item.Kind -eq 'game')
     if($neutral -and -not $imagePath){
+        $shippedLogo=Join-Path $PSScriptRoot ('Marca\Sistemas\'+$item.SystemId+'.png')
+        if([IO.File]::Exists($shippedLogo)){$imagePath=$shippedLogo}
         $platform=$state[('system:'+$item.SystemId)]
         if($platform -and $platform.Source){
             $iconHash=Get-TarginoStringSHA256 ($platform.Source)
             $icon=Join-Path $media ('Originais\'+$iconHash+'.png')
-            if([IO.File]::Exists($icon)){$imagePath=$icon}
+            if(-not $imagePath -and [IO.File]::Exists($icon)){$imagePath=$icon}
         }
     }
     $dest=Join-Path $Root $item.Path
@@ -184,7 +186,7 @@ try {
                     $shippedLogo=Join-Path $PSScriptRoot ('Marca\Sistemas\'+$item.SystemId+'.png')
                     if([IO.File]::Exists($shippedLogo)){$cached=$shippedLogo}
                 }
-                if($state[$key].Source){
+                if(-not $cached -and $state[$key].Source){
                     $hash=Get-TarginoStringSHA256 ($state[$key].Source)
                     $candidate=Join-Path $media ('Originais\'+$hash+'.png')
                     if(Test-Path -LiteralPath $candidate){$cached=$candidate}
