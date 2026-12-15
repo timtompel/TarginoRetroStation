@@ -37,5 +37,5 @@ Os testes usam instalações sintéticas, sem ROMs ou BIOS reais. A aprovação 
 
 ## Créditos
 
-Projeto por **Targino Social Media**. [YouTube @targino.socialmedia](https://www.youtube.com/@targino.socialmedia). Avatar e banner fornecidos pelo autor. Hydra e os cores pertencem aos respectivos autores. Capas e logos são consultados no Libretro e mantêm os direitos de seus titulares; não vêm pré-baixados no instalador. TheGamesDB é opcional e exige chave do próprio usuário.
+Projeto por **Targino Social Media**. [YouTube @targino.socialmedia](https://www.youtube.com/@targino.socialmedia). Avatar e banner fornecidos pelo autor. Hydra e os cores pertencem aos respectivos autores. O Targino RetroStation é um complemento usado com permissão do autor do Hydra, sem alterar o projeto dele: o Hydra não é redistribuído nem modificado, e precisa ser instalado pelo usuário a partir do site oficial. O RetroArch é código aberto e, quando o assistente opcional é usado, é baixado da fonte oficial do Libretro. Capas e logos são consultados no Libretro e mantêm os direitos de seus titulares; não vêm pré-baixados no instalador. TheGamesDB é opcional e exige chave do próprio usuário.
 
