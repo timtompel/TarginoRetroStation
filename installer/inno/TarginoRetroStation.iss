@@ -84,7 +84,7 @@ Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile
 [Code]
 procedure InitializeWizard;
 begin
-  WizardForm.DirEditLabel.Caption := ExpandConstant('{cm:SelectHydraDir}');
+  WizardForm.SelectDirLabel.Caption := ExpandConstant('{cm:SelectHydraDir}');
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;

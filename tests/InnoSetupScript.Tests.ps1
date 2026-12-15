@@ -8,10 +8,12 @@ foreach($required in @(
     "FileExists(ExpandConstant('{app}\hydra.exe'))",
     'onlyifdoesntexist uninsneveruninstall',
     'Excludes: "Dados\*"',
-    'desktopicon'
+    'desktopicon',
+    'WizardForm.SelectDirLabel.Caption'
 )){
     if(-not $iss.Contains($required)){throw ('Inno Setup sem item obrigatorio: '+$required)}
 }
+if($iss.Contains('DirEditLabel')){throw 'DirEditLabel nao existe no Inno Setup 6; use SelectDirLabel'}
 if($iss -match '(?i)PrivilegesRequired\s*=\s*admin'){throw 'Instalador nao deve pedir administrador'}
 $build=Get-Content -LiteralPath (Join-Path $project 'installer\inno\Build-InnoSetup.ps1') -Raw
 if(-not $build.Contains('ISCC.exe')){throw 'Build-InnoSetup nao chama o ISCC'}
