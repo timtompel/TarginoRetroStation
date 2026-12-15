@@ -38,3 +38,13 @@ jobs:
             }
           }
           Write-Host "OK: versao $versao consistente."
+      - name: Testes de capas
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($teste in @('tests/ArtworkAliases.Tests.ps1', 'tests/ArtworkMatching.Tests.ps1', 'tests/ArtworkNeutral.Tests.ps1')) {
+            Write-Host "Rodando $teste"
+            & powershell -NoProfile -ExecutionPolicy Bypass -File $teste
+            if ($LASTEXITCODE -ne 0) { throw "Teste falhou: $teste" }
+          }
+          Write-Host "OK: testes de capas passaram."

@@ -210,7 +210,7 @@ try {
         }catch{$status='error';$errorText=$_.Exception.Message}
         if($status -ne 'downloaded'){Write-Card $item '' $false}
         $sourceKind=if($status -ne 'downloaded' -and $item.Kind -eq 'game'){'platform-neutral'}elseif($source -like 'https://archive3do.com/*'){'platform-screenshot'}else{'boxart'}
-        $state[$key]=@{Status=$status;Path=$item.Path;Source=$source;SourceKind=$sourceKind;Error=$errorText;Checked=[datetime]::UtcNow.ToString('o');StyleVersion=$(if($status -eq 'downloaded'){2}else{3});TransportVersion=$script:assetTransportVersion;MatchingVersion=4;MatchName=(Normalize-Title $item.Name);Reason=$(if($status -eq 'fallback'){'not-in-platform-index'}elseif($sourceKind -eq 'platform-screenshot'){'supplemental-gameplay-image'}else{''})}
+        $state[$key]=@{Status=$status;Path=$item.Path;Source=$source;SourceKind=$sourceKind;Error=$errorText;Checked=[datetime]::UtcNow.ToString('o');StyleVersion=$(if($status -eq 'downloaded'){2}else{3});TransportVersion=$script:assetTransportVersion;MatchingVersion=5;MatchName=(Normalize-Title $item.Name);Reason=$(if($status -eq 'fallback'){'not-in-platform-index'}elseif($sourceKind -eq 'platform-screenshot'){'supplemental-gameplay-image'}else{''})}
         $done++;Save-State;Save-Progress 'Baixando capas e logos' $done $items.Count
     }
     Save-State -Force

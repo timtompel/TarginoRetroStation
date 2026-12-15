@@ -6,10 +6,16 @@ $cat=ConvertTo-HydraArtworkCatalogue '<a href="Pac-Man%20(USA).png">cover</a><a 
 foreach($name in @('PacMan (US)','Pac Man (USA)','PAC-MAN','Pac Man (US) — Telegram')){
     if((Find-HydraArtworkCandidate $cat $name) -ne ($url+[Uri]::EscapeDataString('Pac-Man (USA).png'))){throw ('Nome nao reconhecido: '+$name)}
 }
+$cat2=ConvertTo-HydraArtworkCatalogue '<a href="Street%20Fighter%20II%20(USA).png">x</a><a href="Mega%20Man%20X%20(USA).png">x</a><a href="Sonic%20The%20Hedgehog%202%20(USA).png">x</a><a href="Jogo%20(Japan).png">x</a><a href="Jogo%20(Brazil).png">x</a>' $url
+if((Find-HydraArtworkCandidate $cat2 'Street Fighter 2') -ne ($url+[Uri]::EscapeDataString('Street Fighter II (USA).png'))){throw 'Numero comum nao casou com romano'}
+if(Find-HydraArtworkCandidate $cat2 'Mega Man 10'){throw 'Mega Man X confundido com Mega Man 10'}
+if(-not (Find-HydraArtworkCandidate $cat2 'Sonic the Hedgehog 2.gen')){throw 'Extensao .gen nao removida'}
+if(-not (Find-HydraArtworkCandidate $cat2 'Street Fighter II Japan')){throw 'Regiao no fim do nome nao removida'}
+if((Find-HydraArtworkCandidate $cat2 'Jogo') -ne ($url+[Uri]::EscapeDataString('Jogo (Brazil).png'))){throw 'Capa brasileira nao preferida'}
 if(Find-HydraArtworkCandidate $cat 'Street Fighter'){throw 'Outra sequencia atribuida por prefixo'}
 if(Find-HydraArtworkCandidate $cat 'Game'){throw 'Beta usado como jogo final'}
 $bad=$false;try{[void](ConvertTo-HydraArtworkCatalogue '<html>Service unavailable</html>' $url)}catch{$bad=$true};if(-not $bad){throw 'HTML invalido tratado como jogo ausente'}
-$entry=[pscustomobject]@{Status='fallback';MatchingVersion=4;MatchName='pacman';Checked=[datetime]::UtcNow.ToString('o')}
+$entry=[pscustomobject]@{Status='fallback';MatchingVersion=5;MatchName='pacman';Checked=[datetime]::UtcNow.ToString('o')}
 if(Test-HydraArtworkRetryDue $entry 'Pac Man (US)'){throw 'Cache negativo recente nao respeitado'}
 $entry.Checked=[datetime]::UtcNow.AddDays(-2).ToString('o')
 if(-not (Test-HydraArtworkRetryDue $entry 'PacMan')){throw 'Cache negativo continua permanente'}
@@ -18,7 +24,7 @@ if(Test-HydraArtworkRetryDue ([pscustomobject]@{Status='error';TransportVersion=
 $fixture=Join-Path $project ('build\artwork-matching-'+[guid]::NewGuid().ToString('N'))
 $addon=Join-Path $fixture 'TarginoRetroStation';$media=Join-Path $addon 'Midia';$data=Join-Path $addon 'Dados'
 foreach($dir in @($data,(Join-Path $media 'Indices'),(Join-Path $media 'Originais'))){[void][IO.Directory]::CreateDirectory($dir)}
-Copy-Item (Join-Path $project 'src\*') $addon
+Copy-Item (Join-Path $project 'src\*') -Recurse -Force $addon
 $item=@{Key='game:pacman';Kind='game';SystemId='3do';SystemName='3DO';Name='Pac Man (US)';Repository='fixture';Color='#49C4E5';Path='TarginoRetroStation\Midia\Capas\pacman.png'}
 [IO.File]::WriteAllText((Join-Path $data 'hydra-midia-pedidos.json'),(@{RootKey=[guid]::NewGuid().ToString('N');Systems=@();Games=@($item)}|ConvertTo-Json -Depth 6))
 $indexHtml='<a href="Pac-Man%20(USA).png">cover</a>'
