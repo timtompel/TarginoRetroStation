@@ -1,4 +1,4 @@
-# Pure matching/cache rules shared by the UI and the artwork worker.
+﻿# Pure matching/cache rules shared by the UI and the artwork worker.
 function Get-HydraArtworkQueryTitle([string]$name){
     $name=$name -replace '(?i)\.png$',''
     $name=$name -replace '(?i)\s*\.(?:sfc|smc|sms|nes|md|bin|gen|gg|gb|gbc|gba|n64|z64|v64|iso|chd|cue|32x|pce|sgx|a26|a78|lnx|ws|wsc|ngp|ngc|col|int|vec|d64|adf|rvz|wbfs|gcm|gcz|pbp|m3u|zip|7z|rar)\s*$',''
