@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sintaxe dos scripts PowerShell
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $falhas = @()
+          $arquivos = Get-ChildItem -Recurse -Filter *.ps1 |
+            Where-Object { $_.FullName -notmatch '\\src\\Emuladores\\' }
+          foreach ($arquivo in $arquivos) {
+            $tokens = $null; $erros = $null
+            [void][Management.Automation.Language.Parser]::ParseFile($arquivo.FullName, [ref]$tokens, [ref]$erros)
+            if ($erros.Count) { $falhas += "$($arquivo.FullName): $($erros[0].Message)" }
+          }
+          if ($falhas.Count) { $falhas | ForEach-Object { Write-Host $_ }; exit 1 }
+          Write-Host "OK: $($arquivos.Count) scripts sem erro de sintaxe."
+
+      - name: Versao consistente
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $launcher = Get-Content src/Launcher.ps1 -Raw
+          if ($launcher -notmatch "\`$AppVer = '([0-9]+\.[0-9]+\.[0-9]+)'") { throw 'Versao nao encontrada no Launcher.ps1' }
+          $versao = $Matches[1]
+          foreach ($arquivo in @('README.md', 'installer/Build.ps1', 'installer/Setup.cs', 'release-notes.txt')) {
+            if ((Get-Content $arquivo -Raw) -notmatch [regex]::Escape($versao)) {
+              throw "$arquivo nao menciona a versao atual $versao"
+            }
+          }
+          Write-Host "OK: versao $versao consistente."
