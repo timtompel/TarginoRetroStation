@@ -16,8 +16,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $falhas = @()
-          $arquivos = Get-ChildItem -Recurse -Filter *.ps1 |
-            Where-Object { $_.FullName -notmatch '\\src\\Emuladores\\' }
+          $arquivos = Get-ChildItem -Recurse -Filter *.ps1
           foreach ($arquivo in $arquivos) {
             $tokens = $null; $erros = $null
             [void][Management.Automation.Language.Parser]::ParseFile($arquivo.FullName, [ref]$tokens, [ref]$erros)
