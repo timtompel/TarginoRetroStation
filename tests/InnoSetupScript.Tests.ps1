@@ -10,7 +10,9 @@ foreach($required in @(
     'Excludes: "Dados\*"',
     'desktopicon',
     'WizardForm.SelectDirLabel.Caption',
-    'LicenseFile=TermoDeUso.txt'
+    'LicenseFile=TermoDeUso.txt',
+    'preparehydra',
+    'hydra-bootstrap.json'
 )){
     if(-not $iss.Contains($required)){throw ('Inno Setup sem item obrigatorio: '+$required)}
 }

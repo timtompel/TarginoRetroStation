@@ -101,3 +101,32 @@ begin
     end;
   end;
 end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
+  Tries: Integer;
+  MarkerPath: String;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    if WizardIsTaskSelected('preparehydra') and
+       not (DirExists(ExpandConstant('{app}\roms')) and DirExists(ExpandConstant('{app}\cores'))) then
+    begin
+      if Exec(ExpandConstant('{app}\hydra.exe'), '', ExpandConstant('{app}'), SW_SHOWNORMAL, ewNoWait, ResultCode) then
+      begin
+        ForceDirectories(ExpandConstant('{app}\TarginoRetroStation\Dados'));
+        MarkerPath := ExpandConstant('{app}\TarginoRetroStation\Dados\hydra-bootstrap.json');
+        SaveStringToFile(MarkerPath,
+          '{"Launched":"' + GetDateTimeString('yyyy-mm-dd', '-', '-') + '","HydraRoot":"' + ExpandConstant('{app}') + '"}',
+          False);
+        for Tries := 1 to 20 do
+        begin
+          if DirExists(ExpandConstant('{app}\roms')) and DirExists(ExpandConstant('{app}\cores')) then
+            Break;
+          Sleep(1000);
+        end;
+      end;
+    end;
+  end;
+end;
