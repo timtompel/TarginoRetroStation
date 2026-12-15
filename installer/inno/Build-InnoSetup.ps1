@@ -19,6 +19,30 @@ Copy-Item -Path (Join-Path $project 'src\*') -Destination $addon -Recurse -Force
 foreach($name in @('avatar.png','banner.png','fundo.jpg')){Copy-Item -LiteralPath (Join-Path $project ('assets\'+$name)) -Destination (Join-Path $addon 'Marca')}
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Marca\Sistemas'))
 Copy-Item -Path (Join-Path $project 'assets\sistemas\*.png') -Destination (Join-Path $addon 'Marca\Sistemas')
+# Cards de sistema prontos (logo oficial sobre fundo do tema), gerados no build:
+# a tela de sistemas nao depende do worker de artes para mostrar as logos.
+Add-Type -AssemblyName System.Drawing
+$cardsDir=Join-Path $addon 'Marca\SistemasCards'
+[void][IO.Directory]::CreateDirectory($cardsDir)
+$cardColors=@{'snes'='#AB85FF';'genesis'='#3289FF';'sms'='#EF584C';'gamegear'='#52B6FF';'n64'='#4DC98B'}
+foreach($logoFile in Get-ChildItem -Path (Join-Path $project 'assets\sistemas\*.png')){
+    $bitmap=New-Object Drawing.Bitmap(480,680)
+    $g=[Drawing.Graphics]::FromImage($bitmap)
+    $brush=$null;$accent=$null;$image=$null
+    try{
+        $rect=New-Object Drawing.Rectangle(0,0,480,680)
+        $brush=New-Object Drawing.Drawing2D.LinearGradientBrush($rect,[Drawing.Color]::FromArgb(27,37,60),[Drawing.Color]::FromArgb(8,13,24),90)
+        $g.FillRectangle($brush,$rect);$g.SmoothingMode='AntiAlias';$g.InterpolationMode='HighQualityBicubic'
+        $hex=if($cardColors.ContainsKey($logoFile.BaseName)){$cardColors[$logoFile.BaseName]}else{'#49C4E5'}
+        $accent=New-Object Drawing.SolidBrush([Drawing.ColorTranslator]::FromHtml($hex));$g.FillRectangle($accent,0,0,480,8)
+        $image=[Drawing.Image]::FromFile($logoFile.FullName)
+        $scale=[Math]::Min(380/$image.Width,520/$image.Height)
+        $w=[single]($image.Width*$scale);$h=[single]($image.Height*$scale)
+        $g.DrawImage($image,([single]((480-$w)/2)),([single]((680-$h)/2)),$w,$h)
+        $bitmap.Save((Join-Path $cardsDir $logoFile.Name),[Drawing.Imaging.ImageFormat]::Png)
+    }finally{foreach($r in @($image,$accent,$brush,$g,$bitmap)){if($r){$r.Dispose()}}}
+}
+
 Copy-Item -LiteralPath (Join-Path $project 'assets\Launcher.ico') -Destination $addon
 Copy-Item -LiteralPath (Join-Path $project 'assets\layout.template.json') -Destination (Join-Path $addon 'Dados')
 Copy-Item -LiteralPath (Join-Path $project 'installer\retroarch-fallback.json') -Destination (Join-Path $addon 'Dados')
