@@ -1,0 +1,71 @@
+TERMO DE USO — TARGINO RETROSTATION
+Versao 1.0 — 15 de dezembro de 2026
+
+Ao instalar ou usar o Targino RetroStation, voce concorda com este termo.
+Se nao concordar, nao instale e nao use o programa.
+
+1. O QUE E O TARGINO RETROSTATION
+O Targino RetroStation e um complemento visual gratuito, criado por
+Emmanuel Targino, para ser usado junto com o Hydra Frontend ja instalado
+no seu computador. Ele organiza a biblioteca de jogos por sistemas e
+facilita abrir os jogos pelo RetroArch.
+
+2. O QUE ELE NAO E
+- Nao e o Hydra e nao vem com o Hydra. O Hydra pertence ao seu autor,
+  deve ser baixado e instalado por voce a partir do site oficial
+  (hydrafrontend.com) e e usado aqui com permissao do autor, sem
+  alterar nem redistribuir o projeto dele.
+- Nao vem com jogos, ROMs, BIOS, capas oficiais ou qualquer conteudo
+  protegido por direitos autorais. Nenhum jogo e fornecido, baixado ou
+  vendido pelo Targino RetroStation.
+- Nao e afiliado, patrocinado ou aprovado pela Nintendo, Sega, Sony,
+  Microsoft ou qualquer outra empresa de jogos. Nomes e marcas citados
+  pertencem aos respectivos donos e sao usados apenas para identificar
+  os sistemas compativeis.
+
+3. RETROARCH E CORES
+O RetroArch e um programa de codigo aberto, dos seus respectivos
+autores. Quando voce usa o assistente opcional de instalacao, o
+RetroArch e os cores sao baixados das fontes oficiais do Libretro e
+conferidos antes da instalacao. O uso deles segue as licencas dos
+respectivos projetos.
+
+4. SUA RESPONSABILIDADE
+- Use apenas jogos e arquivos que voce tem o direito de usar, como
+  copias dos seus proprios jogos originais, conforme a lei do seu pais.
+- Voce e responsavel pelos arquivos que coloca nas pastas do Hydra,
+  do RetroArch e do Targino RetroStation.
+- Mantenha copia de seguranca dos seus dados, saves e configuracoes.
+
+5. ATUALIZACOES
+O programa pode verificar se existe versao nova no repositorio oficial
+(github.com/timtompel/TarginoRetroStation). So sao aceitas atualizacoes
+estaveis desse repositorio, com assinatura e integridade conferidas.
+Nunca desative seu antivirus para instalar o Targino RetroStation: se
+algo pedir isso, nao e o programa oficial.
+
+6. SEUS DADOS
+Configuracoes, favoritos, capas baixadas e registros de uso ficam no seu
+computador, nas pastas Dados e Midia. O Targino RetroStation nao envia
+seus dados pessoais para o autor. Servicos opcionais de terceiros
+(exemplo: TheGamesDB, com chave sua) seguem os termos deles.
+
+7. SEM GARANTIA
+O programa e fornecido "como esta", sem garantia de funcionamento em
+todos os computadores ou de atendimento a uma finalidade especifica.
+Na medida permitida pela lei, o autor nao se responsabiliza por perdas
+ou danos decorrentes do uso, incluindo perda de dados ou saves. Por
+isso, mantenha copias de seguranca.
+
+8. DESINSTALACAO
+Voce pode desinstalar a qualquer momento pelo Painel de Controle ou
+pelas Configuracoes do Windows. A desinstalacao remove o programa e os
+atalhos, mas preserva as pastas Dados e Midia, para voce nao perder
+configuracoes e capas. Se quiser apagar tudo, exclua essas pastas
+manualmente depois de desinstalar.
+
+9. ALTERACOES DESTE TERMO
+Este termo pode ser atualizado em versoes futuras do programa. A versao
+valida e a que acompanha a versao instalada.
+
+Duvidas e suporte: github.com/timtompel/TarginoRetroStation
