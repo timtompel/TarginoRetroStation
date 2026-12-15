@@ -187,7 +187,7 @@ function HydraStartArtwork {
     $savedCount=0;$failedCount=0;$notFoundCount=0
     foreach($item in $items){
         $entry=$known[$item.Key]
-        if(-not $entry -or $entry.StyleVersion -ne (Get-HydraArtworkStyleVersion $entry) -or -not [IO.File]::Exists((Full $item.Path)) -or (HydraArtworkRetryDue $entry $item.Name)){$complete=$false;break}
+        if(-not $entry -or $entry.StyleVersion -ne (Get-HydraArtworkStyleVersion $entry $item.Kind) -or -not [IO.File]::Exists((Full $item.Path)) -or (HydraArtworkRetryDue $entry $item.Name)){$complete=$false;break}
         switch($entry.Status){'downloaded'{$savedCount++}'error'{$failedCount++}default{$notFoundCount++}}
     }
     if($complete){$script:HydraArtStatus=HydraArtworkSummary $savedCount $failedCount $notFoundCount;return}
