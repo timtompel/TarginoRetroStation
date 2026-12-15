@@ -145,7 +145,7 @@ function Test-HydraArtworkRetryDue($entry,[string]$name=''){
     return (-not [datetime]::TryParse([string]$entry.Checked,[ref]$checked) -or ([datetime]::UtcNow-$checked.ToUniversalTime()).TotalMinutes -ge $minutes)
 }
 function Get-HydraArtworkStyleVersion($entry,$kind){
-    if($kind -eq 'system'){return 4}
+    if($kind -eq 'system'){return 5}
     if($entry -and $entry.Status -eq 'downloaded'){return 2}
     return 3
 }

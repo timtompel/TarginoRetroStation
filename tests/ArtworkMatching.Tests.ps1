@@ -39,7 +39,7 @@ $state=Get-Content (Join-Path $data 'hydra-midia-indice.json') -Raw|ConvertFrom-
 $progress=Get-Content (Join-Path $data 'hydra-midia-progresso.json') -Raw|ConvertFrom-Json
 if($state.'game:pacman'.Status -ne 'downloaded'){throw 'Worker nao recuperou correspondencia antiga'}
 if($progress.Saved -ne 1 -or $progress.NotFound -ne 0){throw 'Contador inclui jogo removido'}
-if((Get-HydraArtworkStyleVersion $null 'system') -ne 4){throw 'StyleVersion de sistema deveria ser 4 (logos oficiais)'}
+if((Get-HydraArtworkStyleVersion $null 'system') -ne 5){throw 'StyleVersion de sistema deveria ser 5 (logos oficiais)'}
 $systemLogos=@(Get-ChildItem (Join-Path $project 'assets\sistemas') -Filter '*.png' -File)
 if($systemLogos.Count -lt 20){throw 'Logos oficiais dos sistemas faltando em assets/sistemas'}
 'ARTWORK_NORMALIZATION_NEGATIVE_CACHE_TRANSPORT_VERSION_AND_WORKER_COUNTS_OK'
