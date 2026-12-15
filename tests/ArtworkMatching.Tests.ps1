@@ -24,7 +24,7 @@ if(Test-HydraArtworkRetryDue ([pscustomobject]@{Status='error';TransportVersion=
 $fixture=Join-Path $project ('build\artwork-matching-'+[guid]::NewGuid().ToString('N'))
 $addon=Join-Path $fixture 'TarginoRetroStation';$media=Join-Path $addon 'Midia';$data=Join-Path $addon 'Dados'
 foreach($dir in @($data,(Join-Path $media 'Indices'),(Join-Path $media 'Originais'))){[void][IO.Directory]::CreateDirectory($dir)}
-Copy-Item (Join-Path $project 'src\*') $addon
+Copy-Item (Join-Path $project 'src\*') -Recurse -Force $addon
 $item=@{Key='game:pacman';Kind='game';SystemId='3do';SystemName='3DO';Name='Pac Man (US)';Repository='fixture';Color='#49C4E5';Path='TarginoRetroStation\Midia\Capas\pacman.png'}
 [IO.File]::WriteAllText((Join-Path $data 'hydra-midia-pedidos.json'),(@{RootKey=[guid]::NewGuid().ToString('N');Systems=@();Games=@($item)}|ConvertTo-Json -Depth 6))
 $indexHtml='<a href="Pac-Man%20(USA).png">cover</a>'

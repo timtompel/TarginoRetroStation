@@ -1,9 +1,9 @@
-$ErrorActionPreference='Stop'
+﻿$ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot
 $fixture=Join-Path $project ('build\neutral-art-'+[guid]::NewGuid().ToString('N'))
 $app=Join-Path $fixture 'TarginoRetroStation';$data=Join-Path $app 'Dados';$media=Join-Path $app 'Midia'
 foreach($d in @($app,$data,(Join-Path $media 'Originais'))){[void][IO.Directory]::CreateDirectory($d)}
-Copy-Item (Join-Path $project 'src\*') $app
+Copy-Item (Join-Path $project 'src\*') -Recurse -Force $app
 Add-Type -AssemblyName System.Drawing
 $state=@{};$games=@()
 foreach($sys in @('snes','genesis')){
