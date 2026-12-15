@@ -39,4 +39,3 @@ Os testes usam instalações sintéticas, sem ROMs ou BIOS reais. A aprovação 
 
 Projeto por **Targino Social Media**. [YouTube @targino.socialmedia](https://www.youtube.com/@targino.socialmedia). Avatar e banner fornecidos pelo autor. Hydra e os cores pertencem aos respectivos autores. Capas e logos são consultados no Libretro e mantêm os direitos de seus titulares; não vêm pré-baixados no instalador. TheGamesDB é opcional e exige chave do próprio usuário.
 
-Esta versão continua utilizando código visual derivado do launcher PowerShell fornecido como referência pelo usuário (Central Arquivista). Os créditos devem ser mantidos. Não foi estabelecida licença geral de redistribuição do código de terceiros: a publicação pública do código derivado depende da confirmação dos direitos correspondentes. Não presumir que a ausência de licença autoriza reutilização.
