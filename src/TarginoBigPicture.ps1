@@ -1059,15 +1059,26 @@ function PaintOrganizedHeader($gr, $snd) {
     [TarginoHeaderGfx]::DrawGamepadBadge($gr, 16, ([int](($H - 26 * $padScale) / 2)), $padScale)
 
     $tx = [int][Math]::Max(52, (62 * $padScale))
-    $titleFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(11.0, [Math]::Min(13.5, 13.5 * $padScale))), [Drawing.FontStyle]::Bold)
-    try {
-        [Windows.Forms.TextRenderer]::DrawText(
-            $gr, 'Targino RetroStation', $titleFont,
-            (New-Object Drawing.Rectangle($tx, ([int]($H * 0.12)), 195, ([int]($H * 0.42)))),
-            [Drawing.Color]::White,
-            ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix')
-        )
-    } finally { $titleFont.Dispose() }
+    if (-not $script:HeaderLogoBmp) {
+        $logoPath = Join-Path $Arq 'Marca\logo-tr-transparente.png'
+        if ([IO.File]::Exists($logoPath)) {
+            try { $src = [Drawing.Image]::FromFile($logoPath); try { $script:HeaderLogoBmp = New-Object Drawing.Bitmap($src) } finally { $src.Dispose() } } catch {}
+        }
+    }
+    if ($script:HeaderLogoBmp) {
+        $lh = [int]($H * 0.52); $lw2 = [int]($lh * $script:HeaderLogoBmp.Width / [double]$script:HeaderLogoBmp.Height)
+        $gr.DrawImage($script:HeaderLogoBmp, (New-Object Drawing.Rectangle($tx, ([int]($H * 0.06)), $lw2, $lh)))
+    } else {
+        $titleFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(11.0, [Math]::Min(13.5, 13.5 * $padScale))), [Drawing.FontStyle]::Bold)
+        try {
+            [Windows.Forms.TextRenderer]::DrawText(
+                $gr, 'Targino RetroStation', $titleFont,
+                (New-Object Drawing.Rectangle($tx, ([int]($H * 0.12)), 195, ([int]($H * 0.42)))),
+                [Drawing.Color]::White,
+                ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix')
+            )
+        } finally { $titleFont.Dispose() }
+    }
 
     $pillW = [int][Math]::Max(108, (124 * $padScale))
     $pillH = [int][Math]::Max(17, (21 * $padScale))
