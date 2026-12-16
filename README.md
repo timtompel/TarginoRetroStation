@@ -13,6 +13,8 @@ Complemento visual para o **Hydra Frontend** — biblioteca por sistemas com log
 ![Windows](https://img.shields.io/badge/Windows-x64-0078d4)
 ![Hydra](https://img.shields.io/badge/requer-Hydra%20Frontend-8a2be2)
 
+Versão atual: **1.5.29**
+
 [⬇️ Baixar a versão mais recente](https://github.com/timtompel/TarginoRetroStation/releases/latest) · [📖 Manual](docs/Manual.html) · [▶️ Canal no YouTube](https://www.youtube.com/@targino.socialmedia)
 
 </div>
