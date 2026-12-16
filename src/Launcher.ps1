@@ -5675,14 +5675,14 @@ $form.Add_KeyDown({ if ($_.Control -and $_.Shift -and $_.KeyCode -eq 'F12') { $_
 function SplashOpen {
     try {
         $spBg = CfgCol 'BgColor' '#0B0B0B'; $spTx = CfgCol 'TextColor' '#FFFFFF'; $spSub = CfgCol 'SubColor' '#9A9A9A'; $spAcc = CfgCol 'Accent' '#1E90FF'; $spSide = CfgCol 'SideColor' '#141414'
-        $spLogoPath = Join-Path $Arq 'Marca\logo-tr.png'
+        $spLogoPath = Join-Path $Arq 'Marca\logo-tr-transparente.png'; if (-not [IO.File]::Exists($spLogoPath)) { $spLogoPath = Join-Path $Arq 'Marca\logo-tr.png' }
         $spHasLogo = [IO.File]::Exists($spLogoPath)
         $spW = if ($spHasLogo) { 640 } else { 440 }; $spH = if ($spHasLogo) { 300 } else { 128 }
-        $spFormBg = if ($spHasLogo) { [Drawing.Color]::Black } else { $spBg }
+        $spFormBg = if ($spHasLogo) { [Drawing.Color]::Magenta } else { $spBg }
         $spF = New-Object Windows.Forms.Form -Property @{ FormBorderStyle = 'None'; StartPosition = 'CenterScreen'; Size = "$spW,$spH"; BackColor = $spFormBg; ShowInTaskbar = $false; ShowIcon = $false; TopMost = $true; Text = "$($S.Title)" }
-        if ($spHasLogo) { $spF.TransparencyKey = [Drawing.Color]::Black }
+        if ($spHasLogo) { $spF.TransparencyKey = [Drawing.Color]::Magenta }
         if ($spHasLogo) {
-            $spPic = New-Object Windows.Forms.PictureBox -Property @{ Left = 20; Top = 0; Width = 600; Height = 220; SizeMode = 'Zoom'; BackColor = [Drawing.Color]::Black }
+            $spPic = New-Object Windows.Forms.PictureBox -Property @{ Left = 20; Top = 0; Width = 600; Height = 220; SizeMode = 'Zoom'; BackColor = [Drawing.Color]::Magenta }
             try { $spPic.Image = [Drawing.Image]::FromFile($spLogoPath) } catch { }
             $spF.Controls.Add($spPic)
         } else {
