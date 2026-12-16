@@ -68,11 +68,13 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 ; Arquivos do programa. A pasta Dados fica fora desta entrada para nao
 ; sobrescrever configuracoes, favoritos e caches de quem ja usa.
-Source: "{#StageDir}\TarginoRetroStation\*"; DestDir: "{app}\TarginoRetroStation"; Excludes: "Dados\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#StageDir}\TarginoRetroStation\*"; DestDir: "{app}\TarginoRetroStation"; Excludes: "Dados\*,Midia\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Modelos iniciais de Dados: so entram se ainda nao existirem e nunca
 ; sao apagados na desinstalacao. Midia (capas baixadas) nem e instalada,
 ; entao tambem fica preservada.
 Source: "{#StageDir}\TarginoRetroStation\Dados\*"; DestDir: "{app}\TarginoRetroStation\Dados"; Flags: onlyifdoesntexist uninsneveruninstall recursesubdirs createallsubdirs
+; Video de abertura: entra se nao existir, preservado na desinstalacao.
+Source: "{#StageDir}\TarginoRetroStation\Midia\splash_tr.mp4"; DestDir: "{app}\TarginoRetroStation\Midia"; Flags: onlyifdoesntexist uninsneveruninstall skipifsourcedoesntexist
 Source: "{#StageDir}\Abrir-TarginoRetroStation.cmd"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
