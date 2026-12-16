@@ -1,4 +1,4 @@
-# Targino RetroStation v1.5.17 — Auto-Perspectiva Responsiva + Menu Rápido Corrigido
+﻿# Targino RetroStation v1.5.17 — Auto-Perspectiva Responsiva + Menu Rápido Corrigido
 if (-not ('TarginoHeaderGfx' -as [type])) {
     $refs = @(
         [System.Drawing.Bitmap].Assembly.Location,
@@ -421,9 +421,14 @@ function PaintCinema($gr) {
 
     try {
         if ($script:HydraHome) {
-            $sysInfo = "$($selItem.Name.ToUpperInvariant()) - $($selItem.Version) - Sistema $($selectedIndex + 1) de $n"
+            $sysInfo = "$($selItem.Name.ToUpperInvariant())  •  $($selItem.Version)  •  Sistema $($selectedIndex + 1) de $n"
+            $sysSize = [Windows.Forms.TextRenderer]::MeasureText($sysInfo, $spotTitleFont)
+            $pillW = [Math]::Min($W - 36, $sysSize.Width + 44)
+            $pillRect = New-Object Drawing.Rectangle([int](($W - $pillW) / 2), 3, $pillW, [Math]::Max(18, $topStripH - 6))
+            [TarginoHeaderGfx]::FillRounded($gr, $pillRect, 12, [Drawing.Color]::FromArgb(225, 8, 12, 18))
+            [TarginoHeaderGfx]::DrawRounded($gr, $pillRect, 12, [Drawing.Color]::FromArgb(120, 0, 180, 220), 1.0)
             [Windows.Forms.TextRenderer]::DrawText(
-                $gr, $sysInfo, $spotTitleFont, (New-Object Drawing.Rectangle(18, 0, ($W - 36), $topStripH)), $cyan,
+                $gr, $sysInfo, $spotTitleFont, $pillRect, $cyan,
                 ([Windows.Forms.TextFormatFlags]'HorizontalCenter,VerticalCenter,EndEllipsis,SingleLine,NoPrefix')
             )
         } else {
@@ -505,7 +510,7 @@ function PaintCinema($gr) {
             $rect = New-Object Drawing.Rectangle($x, $y, $size, $height)
             if ($isSystemCard) {
                 $cardColor = if ($selected) { [Drawing.Color]::FromArgb(232, 27, 43, 58) } else { [Drawing.Color]::FromArgb(215, 19, 29, 44) }
-                [TarginoHeaderGfx]::FillRounded($gr, $rect, 6, $cardColor)
+                [TarginoHeaderGfx]::FillRounded($gr, $rect, 12, $cardColor)
             }
 
             $fit = if ($gm.HydraArt -or $isSystemCard) { 'Ajustar' } else { $script:Cfg.Fit }
@@ -543,8 +548,8 @@ function PaintCinema($gr) {
 
             if ($selected) {
                 $glowPen = New-Object Drawing.Pen(([Drawing.Color]::FromArgb(55, 0, 212, 255)), ([single][Math]::Max(4.0, 7.0 * $cScale)))
-                try { $gr.DrawRectangle($glowPen, $rect) } finally { $glowPen.Dispose() }
-                $gr.DrawRectangle($pen, $rect)
+                try { [TarginoHeaderGfx]::DrawRounded($gr, $rect, 12, [Drawing.Color]::FromArgb(55, 0, 212, 255), [single][Math]::Max(4.0, 7.0 * $cScale)) } finally { $glowPen.Dispose() }
+                [TarginoHeaderGfx]::DrawRounded($gr, $rect, 12, $cyan, [single][Math]::Max(2.0, 3.0 * $cScale))
             }
 
             if ($gm.HydraKind -ne 'system' -and ($U.Fav -contains $gm.Id)) {

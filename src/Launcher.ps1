@@ -3384,7 +3384,7 @@ function DrawCinemaScene($gr,$control) {
                 $bgGraphics.DrawImage($im,$dest)
             }
             $area = New-Object Drawing.Rectangle(0,0,$w,$h)
-            $shade = New-Object Drawing.Drawing2D.LinearGradientBrush($area,([Drawing.Color]::FromArgb(95,4,8,16)),([Drawing.Color]::FromArgb(242,4,8,16)),([single]90))
+            $shade = New-Object Drawing.Drawing2D.LinearGradientBrush($area,([Drawing.Color]::FromArgb(150,4,8,16)),([Drawing.Color]::FromArgb(242,4,8,16)),([single]90))
             try { $bgGraphics.FillRectangle($shade,$area) } finally { $shade.Dispose() }
         } finally { $bgGraphics.Dispose() }
         $script:CinemaSceneSource = $im
