@@ -129,7 +129,28 @@ function Find-Boxart($item){
         $url='https://thumbnails.libretro.com/'+[Uri]::EscapeDataString($item.Repository)+'/Named_Boxarts/'
         if($state.ContainsKey('index:'+$sys) -and (Asset-RetryDue $state['index:'+$sys])){[void]$state.Remove('index:'+$sys)}
         if($state.ContainsKey('index:'+$sys) -and -not (Test-Path -LiteralPath $indexFile)) { throw 'Indice de capas indisponivel; aguarde 30 minutos ou use Tentar novamente artes pendentes.' }
-        try {Get-Asset $url $indexFile} catch {$state['index:'+$sys]=@{Status='error';Error=$_.Exception.Message;TransportVersion=$script:assetTransportVersion;Checked=[datetime]::UtcNow.ToString('o')};Save-State;throw}
+        try {Get-Asset $url $indexFile} catch {
+            # Servidor de miniaturas do Libretro fora do ar: usa o repositorio oficial no GitHub.
+            $ghRepo=($item.Repository -replace ' ','_')
+            $ghIndex=Join-Path $media ('Indices\'+$sys+'.github.json')
+            try{
+                Get-Asset ('https://api.github.com/repos/libretro-thumbnails/'+$ghRepo+'/contents/Named_Boxarts') $ghIndex
+                $entries=Get-Content -LiteralPath $ghIndex -Raw -Encoding UTF8 | ConvertFrom-Json
+                $exact=@{};$normalized=@{}
+                foreach($entry in $entries){
+                    if($entry.name -notlike '*.png' -or -not $entry.download_url){continue}
+                    $exact[$entry.name]=$entry.download_url
+                    $key=Normalize-Title $entry.name
+                    if(-not $normalized.ContainsKey($key)){$normalized[$key]=New-Object Collections.Generic.List[string]}
+                    $normalized[$key].Add($entry.name)
+                }
+                if(-not $exact.Count){throw 'Indice do GitHub vazio.'}
+                $catalogues[$sys]=@{Exact=$exact;Normalized=$normalized}
+                return (Find-HydraArtworkCandidate $catalogues[$sys] $item.Name $sys)
+            }catch{
+                $state['index:'+$sys]=@{Status='error';Error=$_.Exception.Message;TransportVersion=$script:assetTransportVersion;Checked=[datetime]::UtcNow.ToString('o')};Save-State;throw
+            }
+        }
         if(([datetime]::UtcNow-[IO.File]::GetLastWriteTimeUtc($indexFile)).TotalDays -ge 1){
             $refresh=$indexFile+'.refresh-'+[guid]::NewGuid().ToString('N')
             try{
