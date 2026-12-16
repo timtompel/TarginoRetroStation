@@ -1973,21 +1973,19 @@ function PaintOrganizedFooter($gr, $snd) {
 
     $script:CinemaFooterHits = @()
     $fichaLabel = if ($script:ShowEmbeddedDetails) { 'Ocultar Ficha' } else { 'Mostrar Ficha' }
+    $kb = ($script:InputMode -eq 'keyboard')
     $items = @(
-        @{ Key = 'A';      IsPill = $false; Label = $(if ($script:HydraHome) { 'Abrir' } else { 'Jogar' }); Color = [Drawing.Color]::FromArgb(39, 174, 96);  Action = 0; Width = [int](96 * $fScale) },
-        @{ Key = 'X';      IsPill = $false; Label = $(if ($script:HydraHome) { 'Ficha' } else { $fichaLabel }); Color = [Drawing.Color]::FromArgb(41, 128, 185); Action = 1; Width = [int](122 * $fScale) },
-        @{ Key = 'Y';      IsPill = $false; Label = 'Menu / Filtros'; Color = [Drawing.Color]::FromArgb(243, 156, 18); Action = 2; Width = [int](126 * $fScale) },
-        @{ Key = 'Select'; IsPill = $true;  Label = 'Acoes';    Color = [Drawing.Color]::FromArgb(52, 73, 94);   Action = 3; Width = [int](106 * $fScale) },
-        @{ Key = 'B';      IsPill = $false; Label = $(if ($script:HydraHome) { 'Sistemas' } else { 'Voltar' }); Color = [Drawing.Color]::FromArgb(192, 57, 43); Action = 5; Width = [int](100 * $fScale) }
+        @{ Key = $(if ($kb) { 'Enter' } else { 'A' }); IsPill = $kb; Label = $(if ($script:HydraHome) { 'Abrir' } else { 'Jogar' }); Color = [Drawing.Color]::FromArgb(39, 174, 96);  Action = 0; Width = [int]($(if ($kb) { 118 } else { 96 }) * $fScale) },
+        @{ Key = $(if ($kb) { 'D' } else { 'X' }); IsPill = $false; Label = $(if ($script:HydraHome) { 'Ficha' } else { $fichaLabel }); Color = [Drawing.Color]::FromArgb(41, 128, 185); Action = 1; Width = [int](122 * $fScale) },
+        @{ Key = $(if ($kb) { 'F' } else { 'Y' }); IsPill = $false; Label = 'Menu / Filtros'; Color = [Drawing.Color]::FromArgb(243, 156, 18); Action = 2; Width = [int](126 * $fScale) },
+        @{ Key = $(if ($kb) { 'Tab' } else { 'Select' }); IsPill = $true; Label = 'Acoes'; Color = [Drawing.Color]::FromArgb(52, 73, 94); Action = 3; Width = [int](106 * $fScale) },
+        @{ Key = $(if ($kb) { 'Esc' } else { 'B' }); IsPill = $kb; Label = $(if ($script:HydraHome) { 'Sistemas' } else { 'Voltar' }); Color = [Drawing.Color]::FromArgb(192, 57, 43); Action = 5; Width = [int]($(if ($kb) { 118 } else { 100 }) * $fScale) }
     )
 
     $totalW = 0
     foreach ($it in $items) { $totalW += $it.Width }
     $statusMaxW = [int][Math]::Min(290, ($W * 0.30))
-    $centerX = [int](($W - $totalW) / 2)
-    if ($script:HydraArtStatus -and ($centerX + $totalW) -gt ($W - $statusMaxW - 16)) {
-        $centerX = [Math]::Max(12, ($W - $statusMaxW - $totalW - 20))
-    }
+    $centerX = 24
 
     $keyFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(7.5, 8.5 * $fScale)), [Drawing.FontStyle]::Bold)
     $pillKeyFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(6.8, 7.5 * $fScale)), [Drawing.FontStyle]::Bold)
@@ -2022,8 +2020,12 @@ function PaintOrganizedFooter($gr, $snd) {
         if ($script:HydraArtStatus) {
             $stFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(7.5, 8.5 * $fScale)), [Drawing.FontStyle]::Regular)
             try {
-                $stRect = New-Object Drawing.Rectangle(($W - $statusMaxW - 12), $footerY, $statusMaxW, $footH)
-                [Windows.Forms.TextRenderer]::DrawText($gr, $script:HydraArtStatus, $stFont, $stRect, [Drawing.Color]::FromArgb(140, 160, 184), ([Windows.Forms.TextFormatFlags]'Right,VerticalCenter,EndEllipsis,SingleLine,NoPrefix'))
+                $stSize = [Windows.Forms.TextRenderer]::MeasureText($script:HydraArtStatus, $stFont)
+                $stW = [Math]::Min($statusMaxW + 40, $stSize.Width + 36)
+                $stRect = New-Object Drawing.Rectangle(($W - $stW - 16), ($footerY + 6), $stW, [Math]::Max(18, $footH - 12))
+                [TarginoHeaderGfx]::FillRounded($gr, $stRect, 12, [Drawing.Color]::FromArgb(20, 30, 44))
+                [TarginoHeaderGfx]::DrawRounded($gr, $stRect, 12, [Drawing.Color]::FromArgb(45, 70, 100), 1.0)
+                [Windows.Forms.TextRenderer]::DrawText($gr, $script:HydraArtStatus, $stFont, $stRect, [Drawing.Color]::FromArgb(170, 195, 220), ([Windows.Forms.TextFormatFlags]'HorizontalCenter,VerticalCenter,EndEllipsis,SingleLine,NoPrefix'))
             } finally { $stFont.Dispose() }
         }
     } finally {

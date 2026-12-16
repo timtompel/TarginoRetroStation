@@ -5967,6 +5967,7 @@ function JoystickTick {
         $status+=' · botão '+($numbers -join ',')
     }
     if ($status -ne $script:JoyStatusText) { $script:JoyStatusText=$status; $hdr.Invalidate() }
+    if (($state.Buttons -or $state.Direction) -and $script:InputMode -ne 'joystick') { $script:InputMode='joystick'; $grid.Invalidate() }
     $window=[ArqSnesPad]::OwnWindow()
     $events=$script:JoyGate.Update($state.Buttons,$state.Direction,$window,$script:JoyClock.ElapsedMilliseconds)
     JoyDispatch $events $window
@@ -5978,6 +5979,7 @@ try {
     $script:JoyTimer=New-Object Windows.Forms.Timer -Property @{Interval=50}
     $script:JoyTimer.Add_Tick({ try { JoystickTick } catch { $script:JoyTimer.Stop(); LogEx 'AVISO' 'Controle USB desativado após falha' $_ } })
     $script:JoyTimer.Start()
+    $form.Add_KeyDown({ if ($script:InputMode -ne 'keyboard') { $script:InputMode='keyboard'; $grid.Invalidate() } })
     $form.Add_FormClosed({ $script:JoyTimer.Stop(); $script:JoyTimer.Dispose() })
 } catch { LogEx 'AVISO' 'Suporte a controle USB indisponível' $_ }
 $script:CinemaTimer = New-Object Windows.Forms.Timer -Property @{ Interval = 50 }
