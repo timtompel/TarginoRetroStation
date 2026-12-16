@@ -1,12 +1,8 @@
-Targino RetroStation v1.5.27
+Targino RetroStation v1.5.28
 
-Destaques
-- Logos oficiais dos 20 sistemas grandes nos cards do Big Picture.
-- Capas dos jogos voltam a baixar: se o servidor do Libretro estiver fora do ar, usa o repositorio oficial no GitHub.
-- Matching de capas melhorado: numeros romanos, mais extensoes e preferencia por capa brasileira.
-- Novo video de abertura TR em 1080p, estilo Xbox 360.
-- Nova arte de fundo padrao e logo TR transparente na tela de carregamento, sem caixa.
-- Novo instalador Inno Setup em portugues, com Termo de Uso, preparacao do Hydra na primeira execucao e arte personalizada (alternativa ao instalador atual).
-- Limpeza do projeto: removidos pacotes antigos, ZIPs e dados avulsos do Dolphin; CI conferindo cada mudanca.
+Correcao
+- Logo TR da tela de carregamento limpa, sem sujeira e com fundo transparente.
+
+Mantem tudo da 1.5.27: logos oficiais dos sistemas, capas via GitHub quando o servidor do Libretro cai, abertura TR em 1080p, nova arte de fundo e instalador Inno Setup em portugues.
 
 Sem jogos, ROMs ou BIOS. Requer uma instalacao existente do Hydra Frontend.
