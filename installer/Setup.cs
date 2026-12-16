@@ -74,7 +74,7 @@ public class Installer : Form
         progress=new ProgressBar{Left=28,Top=392,Width=704,Height=18};Controls.Add(progress);
         status=AddLabel("Nao inclui Hydra, jogos, ROMs ou BIOS. Seus arquivos sao preservados.",28,420,704,32,9,Color.FromArgb(110,110,110));
         install=new Button{Left=552,Top=470,Width=180,Height=35,Text="Instalar",BackColor=Color.FromArgb(35,133,207),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};Controls.Add(install);
-        open=new Button{Left=362,Top=470,Width=180,Height=35,Text="Abrir launcher",Visible=false};Controls.Add(open);
+        open=new Button{Left=362,Top=470,Width=180,Height=35,Text="Abrir launcher",Visible=false,BackColor=Color.FromArgb(35,133,207),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};Controls.Add(open);
         open.Click+=delegate{StartFrontend(installedRoot);Close();};
         bootstrapHydra.CheckedChanged+=delegate{prepareRetroArch.Checked=bootstrapHydra.Checked;downloadCores.Checked=bootstrapHydra.Checked;};prepareRetroArch.Checked=downloadCores.Checked=true;install.Click+=delegate{BeginInstall();};
         FormClosing+=delegate(object sender,FormClosingEventArgs e){if(worker!=null&&worker.IsBusy)e.Cancel=true;};
@@ -96,7 +96,7 @@ public class Installer : Form
         worker.RunWorkerCompleted+=delegate(object sender,RunWorkerCompletedEventArgs e){
             if(e.Error!=null){status.Text="A instalacao nao foi concluida.";MessageBox.Show(this,e.Error.Message,"Instalacao",MessageBoxButtons.OK,MessageBoxIcon.Error);destination.Enabled=browse.Enabled=shortcut.Enabled=migrate.Enabled=bootstrapHydra.Enabled=prepareRetroArch.Enabled=downloadCores.Enabled=install.Enabled=true;return;}
             installedRoot=Path.GetFullPath(root);progress.Value=100;status.Text="Instalado em "+Path.Combine(installedRoot,"TarginoRetroStation");install.Hide();
-            open.Visible=true;var finish=new Button{Left=502,Top=401,Width=180,Height=35,Text="Concluir"};finish.Click+=delegate{Close();};Controls.Add(finish);
+            open.Visible=true;var finish=new Button{Left=552,Top=470,Width=180,Height=35,Text="Concluir"};finish.Click+=delegate{Close();};Controls.Add(finish);
         };
         worker.RunWorkerAsync();
     }
