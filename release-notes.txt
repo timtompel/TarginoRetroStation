@@ -1,8 +1,10 @@
-Targino RetroStation v1.5.28
+Targino RetroStation v1.5.29
 
-Correcao
-- Logo TR da tela de carregamento limpa, sem sujeira e com fundo transparente.
-
-Mantem tudo da 1.5.27: logos oficiais dos sistemas, capas via GitHub quando o servidor do Libretro cai, abertura TR em 1080p, nova arte de fundo e instalador Inno Setup em portugues.
+Modernizacao visual
+- Logo TR nos cabecalhos da tela principal e da apresentacao.
+- Rodape novo com deteccao automatica de teclado ou joystick.
+- Pilula do sistema, cards arredondados e textos sem corte.
+- Setup e Instalador Web minimalistas, fundo branco e logo centralizada.
+- Aba Novidades atualizada.
 
 Sem jogos, ROMs ou BIOS. Requer uma instalacao existente do Hydra Frontend.
