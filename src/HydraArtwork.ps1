@@ -12,7 +12,7 @@ foreach($dir in @($media,(Join-Path $media 'Sistemas'),(Join-Path $media 'Capas'
 $requests=Get-Content -LiteralPath (Join-Path $data 'hydra-midia-pedidos.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $indexPath=Join-Path $data 'hydra-midia-indice.json'
 $state=@{}; $status=@{}
-$script:downloads=0; $script:assetTransportVersion=4
+$script:downloads=0; $script:assetTransportVersion=5
 $script:stateWriteClock=[Diagnostics.Stopwatch]::StartNew()
 $script:progressWriteClock=[Diagnostics.Stopwatch]::StartNew()
 function Asset-RetryDue($entry){

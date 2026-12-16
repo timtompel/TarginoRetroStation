@@ -20,7 +20,7 @@ if(Test-HydraArtworkRetryDue $entry 'Pac Man (US)'){throw 'Cache negativo recent
 $entry.Checked=[datetime]::UtcNow.AddDays(-2).ToString('o')
 if(-not (Test-HydraArtworkRetryDue $entry 'PacMan')){throw 'Cache negativo continua permanente'}
 if(-not (Test-HydraArtworkRetryDue ([pscustomobject]@{Status='fallback'}) 'PacMan')){throw 'Cache antigo nao migrou'}
-if(Test-HydraArtworkRetryDue ([pscustomobject]@{Status='error';TransportVersion=4;Checked=[datetime]::UtcNow.ToString('o')})){throw 'UI/worker discordam da versao de transporte'}
+if(Test-HydraArtworkRetryDue ([pscustomobject]@{Status='error';TransportVersion=5;Checked=[datetime]::UtcNow.ToString('o')})){throw 'UI/worker discordam da versao de transporte'}
 $fixture=Join-Path $project ('build\artwork-matching-'+[guid]::NewGuid().ToString('N'))
 $addon=Join-Path $fixture 'TarginoRetroStation';$media=Join-Path $addon 'Midia';$data=Join-Path $addon 'Dados'
 foreach($dir in @($data,(Join-Path $media 'Indices'),(Join-Path $media 'Originais'))){[void][IO.Directory]::CreateDirectory($dir)}
