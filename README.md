@@ -1,41 +1,93 @@
+<div align="center">
+
+![Targino RetroStation](assets/apresentacao.png)
+
 # Targino RetroStation
 
-![Targino Social Media](assets/banner.png)
+**Sua biblioteca. Seu controle. Seu jeito de jogar.**
 
-Frontend independente para **Hydra Frontend**, com biblioteca por sistemas, capas, busca, favoritos, controle, música e modo Big Picture. Não é o Hydra Launcher comercial. Versão atual: **1.5.29**. Assistente opcional para preparar Hydra e RetroArch, baixar cores dos sistemas detectados e validar as assinaturas dos cores; evolução do complemento TarginoLauncher 1.4.2 para Hydra.
+Complemento visual para o **Hydra Frontend** — biblioteca por sistemas com logos oficiais, capas automáticas, busca, favoritos, música ambiente e modo Big Picture.
 
-## Instalar
+[![Versão](https://img.shields.io/github/v/release/timtompel/TarginoRetroStation?label=vers%C3%A3o&color=00b4dc)](https://github.com/timtompel/TarginoRetroStation/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/timtompel/TarginoRetroStation/total?label=downloads&color=2ea44f)](https://github.com/timtompel/TarginoRetroStation/releases)
+![Windows](https://img.shields.io/badge/Windows-x64-0078d4)
+![Hydra](https://img.shields.io/badge/requer-Hydra%20Frontend-8a2be2)
 
-Escolha **WebSetup.exe** (instalador pequeno que baixa e verifica a última versão publicada) ou **Setup.exe** (pacote completo para instalação offline). A versão 1.5.29 está publicada em Releases e é a que o atualizador online entrega. No instalador web, Baixar instalador → aguardar validação → Instalar. Não há download de jogos/BIOS/Hydra nem atualização diferencial. Notas da versão: [1.5.29](release-notes.txt). Histórico: [releases publicadas](https://github.com/timtompel/TarginoRetroStation/releases), [1.5.3](docs/NOTAS-1.5.3.md), [1.5.2](docs/NOTAS-1.5.2.md).
+Versão atual: **1.5.29**
 
-1. Instale e prepare o [Hydra oficial](https://hydrafrontend.com/) em uma pasta gravável.
-2. Baixe o instalador em [Releases](https://github.com/timtompel/TarginoRetroStation/releases/latest).
-3. Selecione a pasta que contém `hydra.exe`. Abra pelo atalho **Targino RetroStation**.
-4. Forneça seus próprios jogos e BIOS. Somente sistemas com jogos reconhecidos aparecem.
+[⬇️ Baixar a versão mais recente](https://github.com/timtompel/TarginoRetroStation/releases/latest) · [📖 Manual](docs/Manual.html) · [▶️ Canal no YouTube](https://www.youtube.com/@targino.socialmedia)
 
-**Não distribuímos Hydra, cores, jogos, BIOS, músicas ou saves.** O usuário é responsável pelos arquivos e pelas permissões aplicáveis. Não desative antivírus para instalar o frontend. O instalador atual não possui certificado Authenticode.
+</div>
 
-## Manual
+---
 
-Consulte o [manual completo](docs/Manual.html), também disponível offline no menu Filtros do programa. Explica instalação, BIOS, arquivos CUE/BIN, controles, personalização, música, saves, janela para OBS, artes e diagnóstico.
+## ✨ Destaques
 
-## Atualizações
+- 🎮 **20 sistemas** com logos oficiais grandes no carrossel: 3DO, Arcade, Atari 2600, Dreamcast, Game Boy, Game Boy Advance, Game Boy Color, GameCube, Game Gear, Master System, Mega Drive, Mega-CD, Neo Geo, Nintendo 64, NES, PC Engine, PlayStation, PlayStation 2, Saturn e Super Nintendo
+- 🖼️ **Capas automáticas** — busca no Libretro e, se o servidor cair, no GitHub, sem você fazer nada
+- 🎬 **Abertura TR em 1080p** e identidade visual própria
+- ⌨️🕹️ **Rodapé inteligente** — detecta se você está no teclado ou no joystick e troca os comandos sozinho
+- 🔍 Busca instantânea, favoritos, recentes e filtros
+- 🎵 Música ambiente que pausa quando o jogo abre
+- 🔄 **Atualização automática assinada** (RSA-SHA256) — só releases estáveis oficiais
+- 🛠️ Assistente opcional que prepara o Hydra e baixa RetroArch e cores da fonte oficial, com assinatura conferida
 
-Canal exclusivo `timtompel/TarginoRetroStation`. Apenas releases estáveis `vX.Y.Z`, com manifesto RSA-SHA256 e hash/tamanho do instalador verificados. Pré-visualizações e versões de teste não são instaladas. A verificação ocorre em segundo plano uma vez ao dia; a instalação exige confirmação e o fechamento do jogo. Verificação manual em **Filtros → Verificar atualizações do RetroStation…**.
+## 📥 Como instalar
 
-Uma assinatura de manifesto não é um certificado Authenticode. Nenhum token GitHub ou chave privada acompanha o programa. Não use o repositório do Arquivista para este produto.
+1. Instale e prepare o [Hydra oficial](https://hydrafrontend.com/) em uma pasta gravável
+2. Baixe um dos instaladores em [Releases](https://github.com/timtompel/TarginoRetroStation/releases/latest):
+   - **SetupInno** — assistente em português com Termo de Uso (recomendado)
+   - **Setup** — pacote completo, funciona offline
+   - **WebSetup** — instalador pequeno que baixa e verifica a versão mais recente
+3. Selecione a pasta que contém `hydra.exe` e conclua
+4. Abra pelo atalho **Targino RetroStation** e jogue
 
-## Migrar do complemento antigo
+> Seus jogos, saves, capas e configurações são preservados ao atualizar.
 
-Na primeira atualização, mantenha marcada a opção de reaproveitar e consolidar o antigo `TarginoLauncher`, dentro da mesma raiz Hydra. A origem precisa ser identificada como complemento Hydra; uma instalação do Arquivista não será migrada. Se só existir a pasta antiga, ela será renomeada sem duplicar a mídia. Se ambas existirem, os dados atuais do RetroStation prevalecem: arquivos antigos ausentes são transferidos, cópias idênticas são retiradas e versões diferentes são guardadas em um backup ZIP verificado. Os caminhos internos são ajustados, incluindo músicas e imagens pessoais. ROMs, BIOS e saves não são movidos. Arquivos desconhecidos da raiz e instaladores baixados não são apagados. A pasta antiga só é retirada quando vazia; arquivos bloqueados não são forçados. O backup fica em `TarginoRetroStation/Backups/Migracao-1.4.2`. Use o novo atalho após migrar.
+## ⚠️ Importante
 
-## Compilar / publicar
+- **Não distribuímos** Hydra, jogos, ROMs, BIOS, cores, músicas ou saves — forneça os seus próprios arquivos
+- Somente sistemas com jogos reconhecidos aparecem na biblioteca
+- Não desative o antivírus para instalar; o instalador ainda não possui certificado Authenticode, então o Windows pode exibir um aviso
+- O Targino RetroStation é um complemento usado **com permissão do autor do Hydra**, sem alterar nem redistribuir o projeto dele
+- O RetroArch é código aberto e, quando o assistente é usado, vem da fonte oficial do Libretro
+- Capas e logos pertencem aos respectivos titulares e são usados apenas para identificar sistemas e jogos
 
-Windows x64, Windows PowerShell 5.1 e compilador C# do .NET Framework 4.x. Execute `powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File installer/Build.ps1`. Recursos de marca já estão incluídos; não é preciso Python para compilar. A versão atual é 1.5.29. A chave pública vem em `src/UpdatePublicKey.xml`; a privada do publicador é protegida por DPAPI e nunca faz parte deste projeto ou das releases. Não substitua a chave pública em futuras versões.
+## 🎛️ Controles
 
-Os testes usam instalações sintéticas, sem ROMs ou BIOS reais. A aprovação desses testes não comprova compatibilidade de todos os jogos, placas ou cores. Não foram corrigidas as limitações conhecidas do modo Software do PS2 neste computador.
+| Ação | Joystick | Teclado |
+|---|---|---|
+| Abrir / Jogar | **A** | **Enter** |
+| Ficha do jogo | **X** | **D** |
+| Menu / Filtros | **Y** | **F** |
+| Ações | **Select** | **Tab** |
+| Voltar / Sistemas | **B** | **Esc** |
+| Ajuda | — | **F2** |
 
-## Créditos
+## 🔄 Atualizações
 
-Projeto por **Targino Social Media**. [YouTube @targino.socialmedia](https://www.youtube.com/@targino.socialmedia). Avatar e banner fornecidos pelo autor. Hydra e os cores pertencem aos respectivos autores. O Targino RetroStation é um complemento usado com permissão do autor do Hydra, sem alterar o projeto dele: o Hydra não é redistribuído nem modificado, e precisa ser instalado pelo usuário a partir do site oficial. O RetroArch é código aberto e, quando o assistente opcional é usado, é baixado da fonte oficial do Libretro. Capas e logos são consultados no Libretro e mantêm os direitos de seus titulares; não vêm pré-baixados no instalador. TheGamesDB é opcional e exige chave do próprio usuário.
+Canal exclusivo `timtompel/TarginoRetroStation`. Apenas releases estáveis `vX.Y.Z`, com manifesto assinado e hash/tamanho do instalador verificados. A verificação é diária em segundo plano e a instalação exige sua confirmação. Verificação manual em **Filtros → Verificar atualizações do RetroStation…**.
 
+## 🧑‍💻 Compilar
+
+Windows x64, Windows PowerShell 5.1 e compilador C# do .NET Framework 4.x:
+
+```powershell
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File installer/Build.ps1
+```
+
+A chave pública de atualização fica em `src/UpdatePublicKey.xml`; a chave privada do publicador é protegida por DPAPI e nunca faz parte deste projeto ou das releases.
+
+## 🙏 Créditos
+
+Projeto por **Emmanuel Targino** — [Targino.SocialMedia no YouTube](https://www.youtube.com/@targino.socialmedia): tecnologia, IA e jogos retrô.
+
+Hydra, RetroArch, capas e logos pertencem aos respectivos autores e titulares.
+
+---
+
+<div align="center">
+
+**Tecnologia • IA • Jogos Retro**
+
+</div>
