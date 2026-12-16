@@ -47,7 +47,6 @@ WizardStyle=modern
 UninstallDisplayIcon={app}\TarginoRetroStation\Launcher.ico
 Compression=lzma2
 SolidCompression=yes
-WizardStyle=modern
 ShowLanguageDialog=no
 LicenseFile=TermoDeUso.txt
 
