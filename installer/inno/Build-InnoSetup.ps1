@@ -17,6 +17,7 @@ Copy-Item -Path (Join-Path $project 'src\*') -Destination $addon -Recurse -Force
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Dados'))
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Marca'))
 foreach($name in @('avatar.png','banner.png','fundo.jpg')){Copy-Item -LiteralPath (Join-Path $project ('assets\'+$name)) -Destination (Join-Path $addon 'Marca')}
+$splashVideo=Join-Path $project 'assets\splash_tr.mp4'; if([IO.File]::Exists($splashVideo)){[void][IO.Directory]::CreateDirectory((Join-Path $addon 'Midia')); Copy-Item -LiteralPath $splashVideo -Destination (Join-Path $addon 'Midia\splash_tr.mp4')}
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Marca\Sistemas'))
 # As logos vivem no repositorio em base64 (.png.b64); o build decodifica para PNG de verdade.
 foreach($b64 in Get-ChildItem -Path (Join-Path $project 'assets\sistemas\*.png.b64')){
