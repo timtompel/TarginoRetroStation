@@ -8,7 +8,7 @@ foreach($required in @(
     "FileExists(ExpandConstant('{app}\hydra.exe'))",
     'onlyifdoesntexist uninsneveruninstall',
     'Excludes: "Dados\*,Midia\*"',
-    'Midia\\splash_tr.mp4',
+    'Midia\splash_tr.mp4',
     'desktopicon',
     'WizardForm.SelectDirLabel.Caption',
     'LicenseFile=TermoDeUso.txt',
