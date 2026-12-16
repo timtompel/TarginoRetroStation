@@ -298,7 +298,7 @@ function ShowTarginoWelcome {
 
                 # 4 Mini-Cards de Funcionalidades em Grade 2x2
                 $feats = @(
-                    @{ Title = 'Biblioteca por Sistemas'; Sub = 'Navegação rápida por console' },
+                    @{ Title = 'Biblioteca'; Sub = 'Navegação rápida por console' },
                     @{ Title = 'Capas e Detalhes';        Sub = 'Artes sincronizadas sozinhas' },
                     @{ Title = 'Favoritos e Busca';       Sub = 'Pesquisa instantânea no topo' },
                     @{ Title = 'Músicas e Visual';        Sub = 'Avatar iluminado, papel de parede e áudio' }
