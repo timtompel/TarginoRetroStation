@@ -1985,7 +1985,10 @@ function PaintOrganizedFooter($gr, $snd) {
     $totalW = 0
     foreach ($it in $items) { $totalW += $it.Width }
     $statusMaxW = [int][Math]::Min(290, ($W * 0.30))
-    $centerX = 24
+    $centerX = [int](($W - $totalW) / 2)
+    if ($script:HydraArtStatus -and ($centerX + $totalW) -gt ($W - $statusMaxW - 60)) {
+        $centerX = [Math]::Max(12, ($W - $statusMaxW - $totalW - 70))
+    }
 
     $keyFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(7.5, 8.5 * $fScale)), [Drawing.FontStyle]::Bold)
     $pillKeyFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(6.8, 7.5 * $fScale)), [Drawing.FontStyle]::Bold)
