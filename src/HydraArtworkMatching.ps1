@@ -132,7 +132,7 @@ function Get-HydraSupplementalArtwork([string]$systemId,[string]$name){
 function Test-HydraArtworkRetryDue($entry,[string]$name=''){
     if(-not $entry){return $false}
     if($entry.Status -eq 'error'){
-        if($entry.TransportVersion -ne 4){return $true}
+        if($entry.TransportVersion -ne 5){return $true}
         # Falhas atuais não são reconsultadas em todo início do launcher.
         # A ação "Tentar novamente artes pendentes" continua fazendo a limpeza manual.
         return $false
