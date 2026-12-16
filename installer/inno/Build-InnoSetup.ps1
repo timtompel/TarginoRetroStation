@@ -16,7 +16,24 @@ $csc=Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 Copy-Item -Path (Join-Path $project 'src\*') -Destination $addon -Recurse -Force
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Dados'))
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Marca'))
-foreach($name in @('avatar.png','banner.png','fundo.jpg')){Copy-Item -LiteralPath (Join-Path $project ('assets\'+$name)) -Destination (Join-Path $addon 'Marca')}
+foreach($name in @('avatar.png','banner.png','fundo.jpg','logo-tr.png','logo-tr-esfera.png')){Copy-Item -LiteralPath (Join-Path $project ('assets\'+$name)) -Destination (Join-Path $addon 'Marca')}
+# Arte personalizada do setup: gera as imagens do assistente a partir da esfera TR.
+Add-Type -AssemblyName System.Drawing
+$esferaPath=Join-Path $project 'assets\logo-tr-esfera.png'
+if([IO.File]::Exists($esferaPath)){
+    $esfera=[Drawing.Image]::FromFile($esferaPath)
+    foreach($spec in @(@('WizardImage.bmp',164,314),@('WizardSmallImage.bmp',55,55))){
+        $bmp=New-Object Drawing.Bitmap($spec[1],$spec[2])
+        $g=[Drawing.Graphics]::FromImage($bmp)
+        $g.Clear([Drawing.Color]::FromArgb(11,11,11))
+        $side=[Math]::Min($spec[1],$spec[2])-16
+        $g.DrawImage($esfera,[int](($spec[1]-$side)/2),[int](($spec[2]-$side)/2),$side,$side)
+        $g.Dispose()
+        $bmp.Save((Join-Path $PSScriptRoot $spec[0]),[Drawing.Imaging.ImageFormat]::Bmp)
+        $bmp.Dispose()
+    }
+    $esfera.Dispose()
+}
 $splashVideo=Join-Path $project 'assets\splash_tr.mp4'; if([IO.File]::Exists($splashVideo)){[void][IO.Directory]::CreateDirectory((Join-Path $addon 'Midia')); Copy-Item -LiteralPath $splashVideo -Destination (Join-Path $addon 'Midia\splash_tr.mp4')}
 [void][IO.Directory]::CreateDirectory((Join-Path $addon 'Marca\Sistemas'))
 # As logos vivem no repositorio em base64 (.png.b64); o build decodifica para PNG de verdade.
