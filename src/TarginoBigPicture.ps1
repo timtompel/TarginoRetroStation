@@ -1939,21 +1939,6 @@ function PaintOrganizedHeader($gr, $snd) {
         } finally { $titleFont.Dispose() }
     }
 
-    $pillW = [int][Math]::Max(108, (124 * $padScale))
-    $pillH = [int][Math]::Max(17, (21 * $padScale))
-    $pillY = [int]($H * 0.55)
-    $pillRect = New-Object Drawing.Rectangle(($tx + 2), $pillY, $pillW, $pillH)
-    [TarginoHeaderGfx]::FillRounded($gr, $pillRect, 6, [Drawing.Color]::FromArgb(28, 37, 50))
-    [TarginoHeaderGfx]::DrawRounded($gr, $pillRect, 6, [Drawing.Color]::FromArgb(48, 62, 82), 1.0)
-    $pillFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(7.0, 8.0 * $padScale)), [Drawing.FontStyle]::Regular)
-    try {
-        [Windows.Forms.TextRenderer]::DrawText(
-            $gr, 'Controle Conectado', $pillFont, $pillRect,
-            [Drawing.Color]::FromArgb(190, 204, 220),
-            ([Windows.Forms.TextFormatFlags]'HorizontalCenter,VerticalCenter,SingleLine,NoPrefix')
-        )
-    } finally { $pillFont.Dispose() }
-
     if ($script:AvatarPic -and $script:AvatarPic.Visible) {
         $ax = $script:AvatarPic.Left; $ay = $script:AvatarPic.Top
         $aw = $script:AvatarPic.Width; $ah = $script:AvatarPic.Height
