@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Reflection;
 using System.Diagnostics;
@@ -21,15 +21,15 @@ public sealed class Bootstrapper : Form
         Application.Run(new Bootstrapper());return 0;
     }
     public Bootstrapper() {
-        Text="Targino RetroStation — Instalador Web";ClientSize=new Size(620,290);StartPosition=FormStartPosition.CenterScreen;
+        Text="Targino RetroStation — Instalador Web";ClientSize=new Size(620,400);BackColor=Color.White;StartPosition=FormStartPosition.CenterScreen;
         FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;Font=new Font("Segoe UI",10);
         Icon=Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
-        Controls.Add(new Label{Text="Targino RetroStation",Left=24,Top=20,Width=570,Height=42,Font=new Font("Segoe UI",22,FontStyle.Bold)});
-        Controls.Add(new Label{Text="Baixa somente a versao estavel oficial e verifica sua assinatura.\r\nNao inclui Hydra, jogos ou BIOS. O Setup permite escolher a pasta.",Left=26,Top=76,Width=570,Height=55});
-        status=new Label{Text="Conexao com a internet necessaria.",Left=26,Top=143,Width=570,Height=45};Controls.Add(status);
-        progress=new ProgressBar{Left=26,Top=195,Width=570,Height=16};Controls.Add(progress);
-        start=new Button{Text="Baixar instalador",Left=285,Top=232,Width=165,Height=36};Controls.Add(start);start.Click+=delegate{StartOrInstall();};
-        cancel=new Button{Text="Fechar",Left=460,Top=232,Width=136,Height=36};Controls.Add(cancel);cancel.Click+=delegate{Close();};
+        try { using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("logo-tr.png")) { if(stream!=null) Controls.Add(new PictureBox{Image=Image.FromStream(stream),Left=50,Top=14,Width=520,Height=150,SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.White}); } } catch {}
+        Controls.Add(new Label{Text="Baixa a versao estavel oficial e verifica a assinatura.",Left=26,Top=182,Width=570,Height=28,ForeColor=Color.FromArgb(60,60,60)});
+        status=new Label{Text="Conexao com a internet necessaria.",Left=26,Top=224,Width=570,Height=45,ForeColor=Color.FromArgb(60,60,60)};Controls.Add(status);
+        progress=new ProgressBar{Left=26,Top=282,Width=570,Height=16};Controls.Add(progress);
+        start=new Button{Text="Baixar instalador",Left=285,Top=340,Width=165,Height=36};Controls.Add(start);start.Click+=delegate{StartOrInstall();};
+        cancel=new Button{Text="Fechar",Left=460,Top=340,Width=136,Height=36};Controls.Add(cancel);cancel.Click+=delegate{Close();};
         timer=new Timer{Interval=400};timer.Tick+=delegate{Observe();};
         FormClosing+=delegate(object sender,FormClosingEventArgs e){
             if(worker!=null&&!worker.HasExited){File.WriteAllText(Path.Combine(job,"cancel"),"cancel");status.Text="Cancelando com seguranca...";closing=true;e.Cancel=true;}

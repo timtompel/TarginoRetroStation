@@ -13,10 +13,10 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Instalador TarginoRetroStation")]
 [assembly: AssemblyDescription("Complemento visual para uma instalacao existente do Hydra")]
-[assembly: AssemblyVersion("1.5.28.0")]
-[assembly: AssemblyFileVersion("1.5.28.0")]
+[assembly: AssemblyVersion("1.5.29.0")]
+[assembly: AssemblyFileVersion("1.5.29.0")]
 [assembly: AssemblyProduct("TarginoRetroStation")]
-[assembly: AssemblyInformationalVersion("1.5.28")]
+[assembly: AssemblyInformationalVersion("1.5.29")]
 public class PackageFile { public string Path {get;set;} public string Sha256 {get;set;} }
 public class PackageManifest { public string Version {get;set;} public PackageFile[] Files {get;set;} }
 public class Installer : Form
@@ -56,31 +56,27 @@ public class Installer : Form
     }
     Installer()
     {
-        Text="Instalar Targino RetroStation 1.5.28";
-        Size=new Size(760,590); MinimumSize=Size; MaximumSize=Size;
+        Text="Instalar Targino RetroStation 1.5.29";
+        Size=new Size(760,550); MinimumSize=Size; MaximumSize=Size;
         Icon=Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
         StartPosition=FormStartPosition.CenterScreen; FormBorderStyle=FormBorderStyle.FixedDialog; MaximizeBox=false;
-        BackColor=Color.FromArgb(13,18,28); ForeColor=Color.White; Font=new Font("Segoe UI",10);
-        AddLabel("Targino RetroStation",26,22,660,44,23,Color.FromArgb(77,179,255));
-        AddLabel("Instale o complemento na pasta onde o seu Hydra ja esta instalado.",28,80,660,28,11,Color.White);
-        AddLabel("O pacote contem o launcher e pode preparar componentes opcionais.\r\nROMs e BIOS nunca sao baixadas pelo instalador.",28,116,690,52,10,Color.Silver);
-        AddWebLink(this,"Site oficial do Hydra",HydraSite,28,166,230);
-        AddWebLink(this,"Baixar hydra.exe",HydraDownload,280,166,300);
-        AddLabel("Pasta do Hydra (deve conter hydra.exe)",28,187,630,24,10,Color.White);
-        destination=new TextBox{Left=28,Top=215,Width=530,Text=""};Controls.Add(destination);
-        browse=new Button{Left=570,Top=213,Width=112,Height=31,Text="Procurar..."};Controls.Add(browse);
+        BackColor=Color.White; ForeColor=Color.FromArgb(30,30,30); Font=new Font("Segoe UI",10);
+        try { using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("logo-tr.png")) { if(stream!=null) Controls.Add(new PictureBox{Image=Image.FromStream(stream),Left=120,Top=14,Width=520,Height=150,SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.White}); } } catch {}
+        AddLabel("Pasta do Hydra",28,176,630,24,10,Color.FromArgb(60,60,60));
+        destination=new TextBox{Left=28,Top=204,Width=530,Text=""};Controls.Add(destination);
+        browse=new Button{Left=570,Top=202,Width=112,Height=31,Text="Procurar..."};Controls.Add(browse);
         browse.Click+=delegate{using(var dialog=new FolderBrowserDialog()){dialog.Description="Escolha a pasta do Hydra ja instalado";dialog.SelectedPath=destination.Text;if(dialog.ShowDialog(this)==DialogResult.OK)destination.Text=dialog.SelectedPath;}};
-        shortcut=new CheckBox{Left=28,Top=264,Width=700,Height=25,Text="Criar atalho Targino RetroStation na area de trabalho",Checked=true};Controls.Add(shortcut);
-        migrate=new CheckBox{Left=28,Top=294,Width=700,Height=25,Text="Reaproveitar e consolidar a instalacao antiga, sem duplicar as artes",Checked=true};Controls.Add(migrate);
-        bootstrapHydra=new CheckBox{Left=28,Top=326,Width=700,Height=25,Text="Preparar o Hydra na primeira execucao (pode baixar emuladores oficiais)",Checked=false};Controls.Add(bootstrapHydra);
-        prepareRetroArch=new CheckBox{Left=28,Top=358,Width=700,Height=25,Text="Baixar o instalador portatil oficial do RetroArch",Checked=false};Controls.Add(prepareRetroArch);
-        downloadCores=new CheckBox{Left=28,Top=390,Width=700,Height=25,Text="Baixar somente os cores dos sistemas encontrados no Hydra",Checked=false};Controls.Add(downloadCores);
-        progress=new ProgressBar{Left=28,Top=432,Width=704,Height=18};Controls.Add(progress);
-        status=AddLabel("A instalacao atual do Hydra e os seus jogos serao preservados.",28,458,704,32,9,Color.Silver);
-        install=new Button{Left=552,Top=510,Width=180,Height=35,Text="Instalar complemento",BackColor=Color.FromArgb(35,133,207),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};Controls.Add(install);
-        open=new Button{Left=362,Top=510,Width=180,Height=35,Text="Abrir launcher",Visible=false};Controls.Add(open);
+        shortcut=new CheckBox{Left=28,Top=252,Width=700,Height=25,Text="Criar atalho na area de trabalho",Checked=true};Controls.Add(shortcut);
+        migrate=new CheckBox{Left=28,Top=282,Width=700,Height=25,Text="Reaproveitar e consolidar a instalacao antiga, sem duplicar as artes",Checked=true};Controls.Add(migrate);
+        bootstrapHydra=new CheckBox{Left=28,Top=314,Width=700,Height=25,Text="Preparar o Hydra e baixar os cores encontrados",Checked=true};Controls.Add(bootstrapHydra);
+        prepareRetroArch=new CheckBox{Left=28,Top=346,Visible=false,Width=700,Height=25,Text="Baixar o instalador portatil oficial do RetroArch",Checked=false};Controls.Add(prepareRetroArch);
+        downloadCores=new CheckBox{Left=28,Top=378,Visible=false,Width=700,Height=25,Text="Baixar somente os cores dos sistemas encontrados no Hydra",Checked=false};Controls.Add(downloadCores);
+        progress=new ProgressBar{Left=28,Top=392,Width=704,Height=18};Controls.Add(progress);
+        status=AddLabel("Nao inclui Hydra, jogos, ROMs ou BIOS. Seus arquivos sao preservados.",28,420,704,32,9,Color.FromArgb(110,110,110));
+        install=new Button{Left=552,Top=470,Width=180,Height=35,Text="Instalar",BackColor=Color.FromArgb(35,133,207),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};Controls.Add(install);
+        open=new Button{Left=362,Top=470,Width=180,Height=35,Text="Abrir launcher",Visible=false};Controls.Add(open);
         open.Click+=delegate{StartFrontend(installedRoot);Close();};
-        install.Click+=delegate{BeginInstall();};
+        bootstrapHydra.CheckedChanged+=delegate{prepareRetroArch.Checked=bootstrapHydra.Checked;downloadCores.Checked=bootstrapHydra.Checked;};prepareRetroArch.Checked=downloadCores.Checked=true;install.Click+=delegate{BeginInstall();};
         FormClosing+=delegate(object sender,FormClosingEventArgs e){if(worker!=null&&worker.IsBusy)e.Cancel=true;};
     }
     Label AddLabel(string text,int x,int y,int w,int h,float size,Color color)
