@@ -69,6 +69,12 @@ function ShowTarginoWelcome {
         }
     }
 
+    $logoBmp = $null
+    $logoPath = Join-Path $Arq 'Marca\logo-tr-transparente.png'
+    if ([IO.File]::Exists($logoPath)) {
+        try { $src = [Drawing.Image]::FromFile($logoPath); try { $logoBmp = New-Object Drawing.Bitmap($src) } finally { $src.Dispose() } } catch {}
+    }
+
     $bannerBmp = $null
     $bannerCandidates = @((Join-Path $Arq 'Marca\banner.png'), (Join-Path $Arq 'Marca\fundo.jpg'), "$($S.BackgroundImage)")
     foreach ($bc in $bannerCandidates) {
@@ -86,16 +92,12 @@ function ShowTarginoWelcome {
         [void]$hdMi.Invoke($topHdr, @([Windows.Forms.ControlStyles]$st, $true))
     }
 
-    if ($avatarBmp) {
-        $avPic = New-Object Windows.Forms.PictureBox -Property @{
-            Left = 24; Top = 12; Width = 62; Height = 62; SizeMode = 'Zoom';
-            Image = $avatarBmp; BackColor = [Drawing.Color]::Transparent
+    if ($logoBmp) {
+        $logoPic = New-Object Windows.Forms.PictureBox -Property @{
+            Left = 24; Top = 8; Width = 300; Height = 70; SizeMode = 'Zoom';
+            Image = $logoBmp; BackColor = [Drawing.Color]::Transparent
         }
-        $gp = New-Object Drawing.Drawing2D.GraphicsPath
-        $gp.AddEllipse(0, 0, 62, 62)
-        $avPic.Region = New-Object Drawing.Region($gp)
-        $gp.Dispose()
-        $topHdr.Controls.Add($avPic)
+        $topHdr.Controls.Add($logoPic)
     }
 
     $topHdr.Add_Paint({
@@ -107,24 +109,13 @@ function ShowTarginoWelcome {
         $linePen = New-Object Drawing.Pen([Drawing.Color]::FromArgb(30, 44, 64), 1)
         try { $g.DrawLine($linePen, 0, ($snd.Height - 1), $snd.Width, ($snd.Height - 1)) } finally { $linePen.Dispose() }
 
-        # Aro iluminado ao redor do Avatar
-        $glowPen = New-Object Drawing.Pen([Drawing.Color]::FromArgb(75, 0, 210, 255), 4.0)
-        $ringPen = New-Object Drawing.Pen([Drawing.Color]::FromArgb(0, 210, 255), 2.0)
-        try {
-            $g.DrawEllipse($glowPen, 22, 10, 66, 66)
-            $g.DrawEllipse($ringPen, 23, 11, 64, 64)
-        } finally { $glowPen.Dispose(); $ringPen.Dispose() }
 
         $tFont = New-Object Drawing.Font('Segoe UI', 19, [Drawing.FontStyle]::Bold)
         $bFont = New-Object Drawing.Font('Segoe UI', 8.5, [Drawing.FontStyle]::Bold)
         $sFont = New-Object Drawing.Font('Segoe UI', 9.5, [Drawing.FontStyle]::Regular)
         try {
-            [Windows.Forms.TextRenderer]::DrawText(
-                $g, 'Targino RetroStation', $tFont, (New-Object Drawing.Rectangle(102, 12, 310, 36)),
-                [Drawing.Color]::FromArgb(115, 205, 255), ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix')
-            )
             # Pílula de versão estável
-            $pillRect = New-Object Drawing.Rectangle(408, 18, 112, 24)
+            $pillRect = New-Object Drawing.Rectangle(344, 16, 112, 24)
             if ('TarginoHeaderGfx' -as [type]) {
                 [TarginoHeaderGfx]::FillRounded($g, $pillRect, 6, [Drawing.Color]::FromArgb(20, 100, 138))
                 [TarginoHeaderGfx]::DrawRounded($g, $pillRect, 6, [Drawing.Color]::FromArgb(45, 165, 215), 1.0)
@@ -135,7 +126,7 @@ function ShowTarginoWelcome {
             )
             [Windows.Forms.TextRenderer]::DrawText(
                 $g, 'Complemento visual para o Hydra   •   Por Targino.SocialMedia', $sFont,
-                (New-Object Drawing.Rectangle(104, 49, 520, 24)), [Drawing.Color]::FromArgb(175, 192, 212),
+                (New-Object Drawing.Rectangle(346, 48, 520, 24)), [Drawing.Color]::FromArgb(175, 192, 212),
                 ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix')
             )
         } finally {
@@ -300,16 +291,16 @@ function ShowTarginoWelcome {
                     ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix')
                 )
                 [Windows.Forms.TextRenderer]::DrawText(
-                    $g, "Um complemento visual independente para organizar e iniciar os jogos da sua instalação do Hydra. Escolha o sistema, encontre o jogo e entre na diversão com teclado, mouse ou controle.",
+                    $g, "Organize e inicie os jogos do seu Hydra com teclado, mouse ou controle.",
                     $bodyFont, (New-Object Drawing.Rectangle(($rx + 16), 96, ($rw - 32), 70)), $soft,
                     ([Windows.Forms.TextFormatFlags]'Left,Top,WordBreak,NoPrefix')
                 )
 
                 # 4 Mini-Cards de Funcionalidades em Grade 2x2
                 $feats = @(
-                    @{ Title = 'Biblioteca por Sistemas'; Sub = 'Navegação rápida por cada console instalado' },
-                    @{ Title = 'Capas e Detalhes';        Sub = '771 artes sincronizadas automaticamente' },
-                    @{ Title = 'Favoritos e Busca';       Sub = 'Pesquisa instantânea no cabeçalho superior' },
+                    @{ Title = 'Biblioteca por Sistemas'; Sub = 'Navegação rápida por console' },
+                    @{ Title = 'Capas e Detalhes';        Sub = 'Artes sincronizadas sozinhas' },
+                    @{ Title = 'Favoritos e Busca';       Sub = 'Pesquisa instantânea no topo' },
                     @{ Title = 'Músicas e Visual';        Sub = 'Avatar iluminado, papel de parede e áudio' }
                 )
                 $fw = [int](($rw - 12) / 2)
@@ -384,7 +375,7 @@ function ShowTarginoWelcome {
                                 @{ T = 'Avatar Circular Iluminado no Cabeçalho'; D = 'Clique diretamente sobre o seu Avatar no topo (ou acesse ⚙ > Personalizar launcher...) para escolher sua própria foto ou logotipo.' },
                                 @{ T = 'Papel de Parede Personalizado'; D = 'Em ⚙ > Personalizar launcher..., você pode selecionar qualquer imagem Full HD / 4K para compor o fundo do modo cinema.' },
                                 @{ T = 'Música Ambiente da Biblioteca'; D = 'Configure suas trilhas sonoras favoritas no painel de personalização; a música pausa sozinha quando um jogo é iniciado no Hydra e retoma ao voltar.' },
-                                @{ T = 'Sincronização Automática de Capas'; D = 'O sincronizador busca capas oficiais em segundo plano e mantém 771+ artes salvas localmente em cache para carregamento instantâneo.' }
+                                @{ T = 'Sincronização Automática de Capas'; D = 'O sincronizador busca capas oficiais em segundo plano e mantém as artes salvas localmente em cache para carregamento instantâneo.' }
                             )
                         }
                     }
@@ -392,10 +383,10 @@ function ShowTarginoWelcome {
                         @{
                             Header = "Novidades da Versão $verText Estável"
                             Cards = @(
-                                @{ T = 'Novo Cabeçalho Unificado e Organizado'; D = 'Ícone de controle colorido, indicador "Controle Conectado", Avatar circular com aro duplo ciano, busca integrada e botão rápido de configurações ⚙.' },
-                                @{ T = 'Novo Rodapé com Botões Coloridos do Controle'; D = 'Barra inferior escura alinhada ao cabeçalho com ícones coloridos (A, X, Y, Select, B) clicáveis e contador de artes integrado à direita.' },
-                                @{ T = 'Tela de Apresentação Reformulada'; D = 'Banner Targino.SocialMedia em formato widescreen de alta definição, abas 100% escuras sem bordas brancas e leitura direta sem barras de rolagem.' },
-                                @{ T = 'Estabilidade Aprimorada com o Motor Hydra'; D = 'Encerramento automático de processos anteriores travados e permanência estável da janela do jogo após o redimensionamento.' }
+                                @{ T = 'Logos oficiais dos sistemas'; D = 'Os cards de sistema agora mostram a logo oficial de cada console, grande e legível no carrossel.' },
+                                @{ T = 'Capas de volta'; D = 'Se o servidor de capas do Libretro cair, o RetroStation busca as capas no GitHub automaticamente.' },
+                                @{ T = 'Nova identidade TR'; D = 'Abertura em 1080p, nova arte de fundo e logo TR limpa na tela de carregamento.' },
+                                @{ T = 'Instalador novo em português'; D = 'Assistente de instalação com Termo de Uso, arte personalizada e preparação do Hydra na primeira execução.' }
                             )
                         }
                     }
