@@ -1,38 +1,12 @@
-Targino RetroStation v1.5.26
-
-Release de estabilidade e melhorias visuais
+Targino RetroStation v1.5.27
 
 Destaques
-- Novo splash screen em video na inicializacao, exibido em tela cheia com proporcao preservada.
-- O splash pode ser ignorado com Esc e encerra automaticamente ao final da reproducao, com limite de seguranca para evitar bloqueios.
-- O arquivo de midia agora acompanha o pacote compilado em src/Midia/splash_tr.mp4.
+- Logos oficiais dos 20 sistemas grandes nos cards do Big Picture.
+- Capas dos jogos voltam a baixar: se o servidor do Libretro estiver fora do ar, usa o repositorio oficial no GitHub.
+- Matching de capas melhorado: numeros romanos, mais extensoes e preferencia por capa brasileira.
+- Novo video de abertura TR em 1080p, estilo Xbox 360.
+- Nova arte de fundo padrao e logo TR transparente na tela de carregamento, sem caixa.
+- Novo instalador Inno Setup em portugues, com Termo de Uso, preparacao do Hydra na primeira execucao e arte personalizada (alternativa ao instalador atual).
+- Limpeza do projeto: removidos pacotes antigos, ZIPs e dados avulsos do Dolphin; CI conferindo cada mudanca.
 
-Interface e navegacao
-- Reorganizacao dos cards horizontais dos sistemas para aproveitar melhor a largura disponivel.
-- Logos dos sistemas exibidas em tamanho maior, completas e sem deformacao, preservando proporcao e transparencia.
-- Carregamento direto das artes originais, sem o antigo enquadramento quadrado que reduzia a leitura.
-- Ajustes nos icones vetoriais de configuracao, musica e setas de navegacao.
-- Remocao de caracteres Unicode problematicos em menus e textos que apareciam corrompidos em algumas instalacoes.
-- Remocao de definicoes duplicadas e comandos obsoletos que podiam causar comportamento inconsistente.
-
-Desempenho de artes
-- Criacao de cache para o recorte transparente das logos, reduzindo o custo da rolagem.
-- Reducao do trabalho executado durante a movimentacao dos cards para deixar a transicao mais leve.
-- O reprocessamento automatico de artes com falha foi desativado para evitar repeticoes, consumo desnecessario e travamentos.
-- O reprocessamento manual continua disponivel quando o usuario quiser tentar novamente uma arte.
-
-Atualizacoes
-- Tratamento das respostas HTTP 403 e de rate limit da API do GitHub sem popup bloqueante.
-- Falhas temporarias de consulta ou download agora sao tratadas de forma nao bloqueante, permitindo continuar usando o launcher.
-- Mantida a validacao de integridade e assinatura do manifesto de atualizacao antes da instalacao.
-- Removida a chamada obsoleta Update-HydraSystem.
-
-Integridade da release
-- Instalador, pacote de arquivos, pacote de fontes e manifesto sao gerados com a versao 1.5.26.
-- Os artefatos da release devem ser conferidos pelos hashes SHA-256 fornecidos junto ao pacote.
-- Esta etapa prepara e valida os artefatos localmente. Nenhum arquivo foi publicado no GitHub por este processo.
-
-Observacoes
-- O Targino RetroStation continua sendo um complemento para uma instalacao existente do Hydra.
-- O instalador nao inclui jogos, BIOS ou arquivos privados do usuario.
-- Para atualizar uma instalacao existente, mantenha seus backups e dados pessoais antes de executar o instalador.
+Sem jogos, ROMs ou BIOS. Requer uma instalacao existente do Hydra Frontend.
