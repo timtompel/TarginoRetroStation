@@ -415,7 +415,7 @@ function PaintCinema($gr) {
 
     $spotTitleFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(8.5, [Math]::Min(10.5, 10.5 * $cScale))), [Drawing.FontStyle]::Bold)
     $letFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(7.0, [Math]::Min(8.2, 8.0 * $cScale))), [Drawing.FontStyle]::Bold)
-    $cyan = [Drawing.Color]::FromArgb(0, 212, 255); try { if ($S.Accent) { $cyan = [Drawing.ColorTranslator]::FromHtml([string]$S.Accent) } } catch {}
+    $cyan = [Drawing.Color]::FromArgb(0, 212, 255)
     $white = [Drawing.Color]::White
     $muted = [Drawing.Color]::FromArgb(165, 185, 208)
 
@@ -716,7 +716,7 @@ function Initialize-EmbeddedDetailsPanel {
         $tFont   = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(9.5, 12.5 * $pScale)), [Drawing.FontStyle]::Bold)
         $lblFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(6.5, 7.2 * $pScale)), [Drawing.FontStyle]::Bold)
         $valFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(7.8, 9.0 * $pScale)), [Drawing.FontStyle]::Bold)
-        $cyan = [Drawing.Color]::FromArgb(0, 212, 255); try { if ($S.Accent) { $cyan = [Drawing.ColorTranslator]::FromHtml([string]$S.Accent) } } catch {}
+        $cyan = [Drawing.Color]::FromArgb(0, 212, 255)
         $white = [Drawing.Color]::White
 
         try {
@@ -860,7 +860,6 @@ function Invoke-GearMenuAction([string]$code) {
         'filter:fav'  { HydraRememberSelection; $script:HydraHome = $false; $script:HydraSystem = ''; SetFilter 'fav'; Populate }
         'filter:rec'  { if ($script:HydraHome) { $script:HydraHome = $false; $script:HydraSystem = '' }; SetFilter 'recent'; Populate }
         'tool:prefs'  { ShowTarginoPreferences }
-        'tool:theme'  { if (Get-Command SetThemeProfile -ErrorAction SilentlyContinue) { $names=@($script:ThemeProfiles.Keys); $idx=$names.IndexOf([string]$S.ThemeProfile); SetThemeProfile $names[(($idx+1) % $names.Count)] } }
         'tool:roms'   { HydraChooseRoms }
         'tool:art'    { HydraRetryArtwork }
         'tool:meta'   { if (Get-Command ShowHydraMetadataSettings -ErrorAction SilentlyContinue) { ShowHydraMetadataSettings } }
@@ -922,7 +921,7 @@ function Show-ModernGearOverlay {
 
         $hFont = New-Object Drawing.Font('Segoe UI', 11, [Drawing.FontStyle]::Bold)
         $secFont = New-Object Drawing.Font('Segoe UI', 8.5, [Drawing.FontStyle]::Bold)
-        $cyan = [Drawing.Color]::FromArgb(0, 212, 255); try { if ($S.Accent) { $cyan = [Drawing.ColorTranslator]::FromHtml([string]$S.Accent) } } catch {}
+        $cyan = [Drawing.Color]::FromArgb(0, 212, 255)
         try {
             [Windows.Forms.TextRenderer]::DrawText($g, 'Menu Rapido - Sistemas, Filtros e Ajustes', $hFont, (New-Object Drawing.Rectangle(18, 8, 450, 28)), [Drawing.Color]::White, ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix'))
             [Windows.Forms.TextRenderer]::DrawText($g, 'FILTROS E CONSOLES', $secFont, (New-Object Drawing.Rectangle(18, 52, 280, 18)), $cyan, ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix'))
@@ -989,7 +988,6 @@ function Show-ModernGearOverlay {
     $ov.Controls.Add($sysListPanel)
 
     $tools = @(
-        @{ Title = 'Trocar Tema';                 Sub = 'Moderno, Retro Neon, Classico, MiSTer OSD'; Code = 'tool:theme' },
         @{ Title = 'Personalizar Launcher';       Sub = 'Avatar, papel de parede e musica MP3'; Code = 'tool:prefs' },
         @{ Title = 'Escolher Pasta de ROMs';      Sub = 'Alterar diretorio de jogos do Hydra';  Code = 'tool:roms' },
         @{ Title = 'Sincronizar Artes Pendentes'; Sub = 'Baixar capas e capturas faltantes';     Code = 'tool:art' },
@@ -999,7 +997,7 @@ function Show-ModernGearOverlay {
         @{ Title = 'Verificar Atualizacoes';      Sub = 'Checar nova versao do RetroStation';    Code = 'tool:update' }
     )
     $ty = 74
-    $btnH = [int][Math]::Max(38, [Math]::Min(48, [Math]::Floor(($ovH - 86) / 8.2)))
+    $btnH = [int][Math]::Max(38, [Math]::Min(48, [Math]::Floor(($ovH - 86) / 7.2)))
     foreach ($tl in $tools) {
         $tBtn = New-Object Windows.Forms.Button -Property @{
             Text = "$($tl.Title)`r`n      $($tl.Sub)";
@@ -1277,7 +1275,7 @@ function PaintCinema($gr) {
 
     $spotTitleFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(8.5, [Math]::Min(10.5, 10.5 * $cScale))), [Drawing.FontStyle]::Bold)
     $letFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(7.0, [Math]::Min(8.2, 8.0 * $cScale))), [Drawing.FontStyle]::Bold)
-    $cyan = [Drawing.Color]::FromArgb(0, 212, 255); try { if ($S.Accent) { $cyan = [Drawing.ColorTranslator]::FromHtml([string]$S.Accent) } } catch {}
+    $cyan = [Drawing.Color]::FromArgb(0, 212, 255)
     $white = [Drawing.Color]::White
     $muted = [Drawing.Color]::FromArgb(165, 185, 208)
 
@@ -1578,7 +1576,7 @@ function Initialize-EmbeddedDetailsPanel {
         $tFont   = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(9.5, 12.5 * $pScale)), [Drawing.FontStyle]::Bold)
         $lblFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(6.5, 7.2 * $pScale)), [Drawing.FontStyle]::Bold)
         $valFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(7.8, 9.0 * $pScale)), [Drawing.FontStyle]::Bold)
-        $cyan = [Drawing.Color]::FromArgb(0, 212, 255); try { if ($S.Accent) { $cyan = [Drawing.ColorTranslator]::FromHtml([string]$S.Accent) } } catch {}
+        $cyan = [Drawing.Color]::FromArgb(0, 212, 255)
         $white = [Drawing.Color]::White
 
         try {
@@ -1722,7 +1720,6 @@ function Invoke-GearMenuAction([string]$code) {
         'filter:fav'  { HydraRememberSelection; $script:HydraHome = $false; $script:HydraSystem = ''; SetFilter 'fav'; Populate }
         'filter:rec'  { if ($script:HydraHome) { $script:HydraHome = $false; $script:HydraSystem = '' }; SetFilter 'recent'; Populate }
         'tool:prefs'  { ShowTarginoPreferences }
-        'tool:theme'  { if (Get-Command SetThemeProfile -ErrorAction SilentlyContinue) { $names=@($script:ThemeProfiles.Keys); $idx=$names.IndexOf([string]$S.ThemeProfile); SetThemeProfile $names[(($idx+1) % $names.Count)] } }
         'tool:roms'   { HydraChooseRoms }
         'tool:art'    { HydraRetryArtwork }
         'tool:meta'   { if (Get-Command ShowHydraMetadataSettings -ErrorAction SilentlyContinue) { ShowHydraMetadataSettings } }
@@ -1784,7 +1781,7 @@ function Show-ModernGearOverlay {
 
         $hFont = New-Object Drawing.Font('Segoe UI', 11, [Drawing.FontStyle]::Bold)
         $secFont = New-Object Drawing.Font('Segoe UI', 8.5, [Drawing.FontStyle]::Bold)
-        $cyan = [Drawing.Color]::FromArgb(0, 212, 255); try { if ($S.Accent) { $cyan = [Drawing.ColorTranslator]::FromHtml([string]$S.Accent) } } catch {}
+        $cyan = [Drawing.Color]::FromArgb(0, 212, 255)
         try {
             [Windows.Forms.TextRenderer]::DrawText($g, 'Menu Rapido - Sistemas, Filtros e Ajustes', $hFont, (New-Object Drawing.Rectangle(18, 8, 450, 28)), [Drawing.Color]::White, ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix'))
             [Windows.Forms.TextRenderer]::DrawText($g, 'FILTROS E CONSOLES', $secFont, (New-Object Drawing.Rectangle(18, 52, 280, 18)), $cyan, ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix'))
@@ -1851,7 +1848,6 @@ function Show-ModernGearOverlay {
     $ov.Controls.Add($sysListPanel)
 
     $tools = @(
-        @{ Title = 'Trocar Tema';                 Sub = 'Moderno, Retro Neon, Classico, MiSTer OSD'; Code = 'tool:theme' },
         @{ Title = 'Personalizar Launcher';       Sub = 'Avatar, papel de parede e musica MP3'; Code = 'tool:prefs' },
         @{ Title = 'Escolher Pasta de ROMs';      Sub = 'Alterar diretorio de jogos do Hydra';  Code = 'tool:roms' },
         @{ Title = 'Sincronizar Artes Pendentes'; Sub = 'Baixar capas e capturas faltantes';     Code = 'tool:art' },
@@ -1861,7 +1857,7 @@ function Show-ModernGearOverlay {
         @{ Title = 'Verificar Atualizacoes';      Sub = 'Checar nova versao do RetroStation';    Code = 'tool:update' }
     )
     $ty = 74
-    $btnH = [int][Math]::Max(38, [Math]::Min(48, [Math]::Floor(($ovH - 86) / 8.2)))
+    $btnH = [int][Math]::Max(38, [Math]::Min(48, [Math]::Floor(($ovH - 86) / 7.2)))
     foreach ($tl in $tools) {
         $tBtn = New-Object Windows.Forms.Button -Property @{
             Text = "$($tl.Title)`r`n      $($tl.Sub)";
