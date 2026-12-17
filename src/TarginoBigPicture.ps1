@@ -415,7 +415,7 @@ function PaintCinema($gr) {
 
     $spotTitleFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(8.5, [Math]::Min(10.5, 10.5 * $cScale))), [Drawing.FontStyle]::Bold)
     $letFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(7.0, [Math]::Min(8.2, 8.0 * $cScale))), [Drawing.FontStyle]::Bold)
-    $cyan = [Drawing.Color]::FromArgb(0, 212, 255)
+    $cyan = [Drawing.Color]::FromArgb(0, 212, 255); try { if ($S.Accent) { $cyan = [Drawing.ColorTranslator]::FromHtml([string]$S.Accent) } } catch {}
     $white = [Drawing.Color]::White
     $muted = [Drawing.Color]::FromArgb(165, 185, 208)
 
@@ -716,7 +716,7 @@ function Initialize-EmbeddedDetailsPanel {
         $tFont   = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(9.5, 12.5 * $pScale)), [Drawing.FontStyle]::Bold)
         $lblFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(6.5, 7.2 * $pScale)), [Drawing.FontStyle]::Bold)
         $valFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(7.8, 9.0 * $pScale)), [Drawing.FontStyle]::Bold)
-        $cyan = [Drawing.Color]::FromArgb(0, 212, 255)
+        $cyan = [Drawing.Color]::FromArgb(0, 212, 255); try { if ($S.Accent) { $cyan = [Drawing.ColorTranslator]::FromHtml([string]$S.Accent) } } catch {}
         $white = [Drawing.Color]::White
 
         try {
@@ -922,7 +922,7 @@ function Show-ModernGearOverlay {
 
         $hFont = New-Object Drawing.Font('Segoe UI', 11, [Drawing.FontStyle]::Bold)
         $secFont = New-Object Drawing.Font('Segoe UI', 8.5, [Drawing.FontStyle]::Bold)
-        $cyan = [Drawing.Color]::FromArgb(0, 212, 255)
+        $cyan = [Drawing.Color]::FromArgb(0, 212, 255); try { if ($S.Accent) { $cyan = [Drawing.ColorTranslator]::FromHtml([string]$S.Accent) } } catch {}
         try {
             [Windows.Forms.TextRenderer]::DrawText($g, 'Menu Rapido - Sistemas, Filtros e Ajustes', $hFont, (New-Object Drawing.Rectangle(18, 8, 450, 28)), [Drawing.Color]::White, ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix'))
             [Windows.Forms.TextRenderer]::DrawText($g, 'FILTROS E CONSOLES', $secFont, (New-Object Drawing.Rectangle(18, 52, 280, 18)), $cyan, ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix'))
@@ -1277,7 +1277,7 @@ function PaintCinema($gr) {
 
     $spotTitleFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(8.5, [Math]::Min(10.5, 10.5 * $cScale))), [Drawing.FontStyle]::Bold)
     $letFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(7.0, [Math]::Min(8.2, 8.0 * $cScale))), [Drawing.FontStyle]::Bold)
-    $cyan = [Drawing.Color]::FromArgb(0, 212, 255)
+    $cyan = [Drawing.Color]::FromArgb(0, 212, 255); try { if ($S.Accent) { $cyan = [Drawing.ColorTranslator]::FromHtml([string]$S.Accent) } } catch {}
     $white = [Drawing.Color]::White
     $muted = [Drawing.Color]::FromArgb(165, 185, 208)
 
@@ -1578,7 +1578,7 @@ function Initialize-EmbeddedDetailsPanel {
         $tFont   = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(9.5, 12.5 * $pScale)), [Drawing.FontStyle]::Bold)
         $lblFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(6.5, 7.2 * $pScale)), [Drawing.FontStyle]::Bold)
         $valFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(7.8, 9.0 * $pScale)), [Drawing.FontStyle]::Bold)
-        $cyan = [Drawing.Color]::FromArgb(0, 212, 255)
+        $cyan = [Drawing.Color]::FromArgb(0, 212, 255); try { if ($S.Accent) { $cyan = [Drawing.ColorTranslator]::FromHtml([string]$S.Accent) } } catch {}
         $white = [Drawing.Color]::White
 
         try {
@@ -1784,7 +1784,7 @@ function Show-ModernGearOverlay {
 
         $hFont = New-Object Drawing.Font('Segoe UI', 11, [Drawing.FontStyle]::Bold)
         $secFont = New-Object Drawing.Font('Segoe UI', 8.5, [Drawing.FontStyle]::Bold)
-        $cyan = [Drawing.Color]::FromArgb(0, 212, 255)
+        $cyan = [Drawing.Color]::FromArgb(0, 212, 255); try { if ($S.Accent) { $cyan = [Drawing.ColorTranslator]::FromHtml([string]$S.Accent) } } catch {}
         try {
             [Windows.Forms.TextRenderer]::DrawText($g, 'Menu Rapido - Sistemas, Filtros e Ajustes', $hFont, (New-Object Drawing.Rectangle(18, 8, 450, 28)), [Drawing.Color]::White, ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix'))
             [Windows.Forms.TextRenderer]::DrawText($g, 'FILTROS E CONSOLES', $secFont, (New-Object Drawing.Rectangle(18, 52, 280, 18)), $cyan, ([Windows.Forms.TextFormatFlags]'Left,VerticalCenter,SingleLine,NoPrefix'))
