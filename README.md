@@ -53,6 +53,10 @@ Versão atual: **1.5.29**
 - O RetroArch é código aberto e, quando o assistente é usado, vem da fonte oficial do Libretro
 - Capas e logos pertencem aos respectivos titulares e são usados apenas para identificar sistemas e jogos
 
+## 🔁 Se o Hydra atualizar
+
+O lançamento direto só é aplicado na versão do Hydra reconhecida pelo programa. Se o Hydra atualizar, nada quebra: os jogos abrem pelo RetroArch diretamente até uma nova versão do RetroStation reconhecer o Hydra novo. Detalhes no [manual](docs/Manual.html).
+
 ## 🎛️ Controles
 
 | Ação | Joystick | Teclado |
