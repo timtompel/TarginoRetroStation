@@ -4,7 +4,7 @@ $script:ThemeProfiles = [ordered]@{
     'Moderno' = [ordered]@{
         Accent = '#00D9FF'; SelColor = '#00D9FF'; BgColor = '#08111F'; SideColor = '#111D2E'; TextColor = '#FFFFFF'; SubColor = '#9BA9B8'
         HeaderColor = '#00D9FF'; HeaderGlowColor = '#00D9FF'; HeaderLineColor = '#00D9FF'; DetailBg = '#0B1626'
-        CinemaMode = $true; BackgroundImage = ''; HeaderFill = 'Degradê suave'; HeaderSize = 22; HeaderGlow = 35
+        CinemaMode = $true; HeaderFill = 'Degradê suave'; HeaderSize = 22; HeaderGlow = 35
         CoverFit = 'Preencher'; SelWidth = 3; SelGap = 3; SelBright = $true; GridCenter = $true
     }
     'Retrô Neon' = [ordered]@{
