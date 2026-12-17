@@ -19,12 +19,6 @@ $script:ThemeProfiles = [ordered]@{
         CinemaMode = $false; HeaderFill = 'Cor sólida'; HeaderSize = 20; HeaderGlow = 0
         CoverFit = 'Preencher'; SelWidth = 3; SelGap = 3; SelBright = $true; GridCenter = $false
     }
-    'MiSTer OSD' = [ordered]@{
-        Accent = '#E8DCC8'; SelColor = '#E8DCC8'; BgColor = '#2B080A'; SideColor = '#E8DCC8'; TextColor = '#F5EAD8'; SubColor = '#C9B79A'
-        HeaderColor = '#E8DCC8'; HeaderGlowColor = ''; HeaderLineColor = '#E8DCC8'; DetailBg = '#2B080A'
-        CinemaMode = $true; HeaderFill = 'Cor sólida'; HeaderSize = 20; HeaderGlow = 0
-        CoverFit = 'Preencher'; SelWidth = 3; SelGap = 2; SelBright = $false; GridCenter = $true
-    }
 }
 
 function SetThemeProfile([string]$name) {
