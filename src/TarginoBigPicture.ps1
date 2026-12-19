@@ -391,7 +391,7 @@ function PaintCinema($gr) {
     $footerH   = [int][Math]::Max(32, [Math]::Min(42, [Math]::Round($H * 0.115)))
     $titleH    = [int][Math]::Max(28, [Math]::Min(44, [Math]::Round($H * 0.125)))
     $availCardH = [Math]::Max(105, ($H - $topStripH - $footerH - $titleH - 12))
-    $cScale    = [Math]::Max(0.54, [Math]::Min(1.08, [Math]::Min(($availCardH / 212.0), ($W / 1450.0))))
+    $cScale    = [Math]::Max(0.62, [Math]::Min(1.08, [Math]::Min(($availCardH / 212.0), ($W / 1180.0))))
 
     if (-not $n) {
         $emptyFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(9.5, 12 * $cScale)), [Drawing.FontStyle]::Regular)
@@ -472,7 +472,7 @@ function PaintCinema($gr) {
         $spotTitleFont.Dispose(); $letFont.Dispose()
     }
 
-    $step = if ($script:HydraHome) { [int][Math]::Max(190, [Math]::Round(220 * $cScale)) } else { [int][Math]::Max(94, [Math]::Round(166 * $cScale)) }
+    $step = if ($script:HydraHome) { [int][Math]::Max(158, [Math]::Round(220 * $cScale)) } else { [int][Math]::Max(94, [Math]::Round(166 * $cScale)) }
     $mid = [int]($W / 2)
     $reach = [int][Math]::Ceiling(($W - 70) / [double]$step / 2.0) + 1
     $maxScreenSlots = $reach * 2 + 1
@@ -1251,7 +1251,7 @@ function PaintCinema($gr) {
     $footerH   = [int][Math]::Max(32, [Math]::Min(42, [Math]::Round($H * 0.115)))
     $titleH    = [int][Math]::Max(28, [Math]::Min(44, [Math]::Round($H * 0.125)))
     $availCardH = [Math]::Max(105, ($H - $topStripH - $footerH - $titleH - 12))
-    $cScale    = [Math]::Max(0.54, [Math]::Min(1.08, [Math]::Min(($availCardH / 212.0), ($W / 1450.0))))
+    $cScale    = [Math]::Max(0.62, [Math]::Min(1.08, [Math]::Min(($availCardH / 212.0), ($W / 1180.0))))
 
     if (-not $n) {
         $emptyFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(9.5, 12 * $cScale)), [Drawing.FontStyle]::Regular)
@@ -1332,7 +1332,7 @@ function PaintCinema($gr) {
         $spotTitleFont.Dispose(); $letFont.Dispose()
     }
 
-    $step = if ($script:HydraHome) { [int][Math]::Max(190, [Math]::Round(220 * $cScale)) } else { [int][Math]::Max(94, [Math]::Round(166 * $cScale)) }
+    $step = if ($script:HydraHome) { [int][Math]::Max(158, [Math]::Round(220 * $cScale)) } else { [int][Math]::Max(94, [Math]::Round(166 * $cScale)) }
     $mid = [int]($W / 2)
     $reach = [int][Math]::Ceiling(($W - 70) / [double]$step / 2.0) + 1
     $maxScreenSlots = $reach * 2 + 1
