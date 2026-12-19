@@ -184,6 +184,36 @@ try {
         $done++;if(($done % 25)-eq 0){Save-Progress 'Preparando artes locais' $done $items.Count}
     }
     if($PrepareOnly){Save-Progress 'Artes locais prontas' $items.Count $items.Count;return}
+    # Prefetch paralelo: resolve as fontes e baixa os originais 6 por vez.
+    $script:resolvedSources=@{}
+    $jobs=@()
+    foreach($item in $items){
+        if($state.ContainsKey($item.Key) -and (Test-Path -LiteralPath (Join-Path $Root $item.Path))){continue}
+        if($item.Kind -ne 'game'){continue}
+        try{
+            $supplemental=Get-HydraSupplementalArtwork $item.SystemId $item.Name
+            $src=$null; try{$src=Find-Boxart $item}catch{if(-not $supplemental){throw}}
+            if(-not $src -and $supplemental){$src=$supplemental}
+            if($src){
+                $script:resolvedSources[$item.Key]=$src
+                $orig=Join-Path $media ('Originais\'+(Get-TarginoStringSHA256 $src)+'.png')
+                if(-not [IO.File]::Exists($orig)){$jobs+=@{Url=$src;Path=$orig}}
+            }
+        }catch{ }
+    }
+    if($jobs.Count){
+        Save-Progress 'Baixando capas e logos' 0 $items.Count
+        $pool=[RunspaceFactory]::CreateRunspacePool(1,6);$pool.Open()
+        $handles=@()
+        foreach($job in $jobs){
+            $ps=[PowerShell]::Create();$ps.RunspacePool=$pool
+            [void]$ps.AddScript({param($u,$d,$m) . $m; if(-not [IO.File]::Exists($d)){Receive-HydraMedia $u $d}}).AddArgument($job.Url).AddArgument($job.Path).AddArgument((Join-Path $PSScriptRoot 'MediaTransport.ps1'))
+            $handles+=@{PS=$ps;Handle=$ps.BeginInvoke()}
+        }
+        foreach($h in $handles){try{[void]$h.PS.EndInvoke($h.Handle)}catch{ };$h.PS.Dispose()}
+        $pool.Close();$pool.Dispose()
+        $script:downloads+=$jobs.Count
+    }
     $done=0
     foreach($item in $items){
         $key=$item.Key;$dest=Join-Path $Root $item.Path
@@ -228,9 +258,12 @@ try {
                 if([IO.File]::Exists($shippedLogo)){$source='local:Marca/Sistemas/'+$item.SystemId+'.png'}
                 else{$source='https://raw.githubusercontent.com/libretro/retroarch-assets/master/xmb/monochrome/png/'+[Uri]::EscapeDataString($item.Repository)+'.png'}
             }else{
-                $supplemental=Get-HydraSupplementalArtwork $item.SystemId $item.Name
-                try{$source=Find-Boxart $item}catch{if(-not $supplemental){throw}}
-                if(-not $source -and $supplemental){$source=$supplemental}
+                if($script:resolvedSources.ContainsKey($key)){$source=$script:resolvedSources[$key]}
+                else{
+                    $supplemental=Get-HydraSupplementalArtwork $item.SystemId $item.Name
+                    try{$source=Find-Boxart $item}catch{if(-not $supplemental){throw}}
+                    if(-not $source -and $supplemental){$source=$supplemental}
+                }
             }
             if($source -like 'local:*'){
                 Write-Card $item $shippedLogo $true

@@ -391,7 +391,7 @@ function PaintCinema($gr) {
     $footerH   = [int][Math]::Max(32, [Math]::Min(42, [Math]::Round($H * 0.115)))
     $titleH    = [int][Math]::Max(28, [Math]::Min(44, [Math]::Round($H * 0.125)))
     $availCardH = [Math]::Max(105, ($H - $topStripH - $footerH - $titleH - 12))
-    $cScale    = [Math]::Max(0.54, [Math]::Min(1.08, ($availCardH / 212.0)))
+    $cScale    = [Math]::Max(0.54, [Math]::Min(1.08, [Math]::Min(($availCardH / 212.0), ($W / 1450.0))))
 
     if (-not $n) {
         $emptyFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(9.5, 12 * $cScale)), [Drawing.FontStyle]::Regular)
@@ -1251,7 +1251,7 @@ function PaintCinema($gr) {
     $footerH   = [int][Math]::Max(32, [Math]::Min(42, [Math]::Round($H * 0.115)))
     $titleH    = [int][Math]::Max(28, [Math]::Min(44, [Math]::Round($H * 0.125)))
     $availCardH = [Math]::Max(105, ($H - $topStripH - $footerH - $titleH - 12))
-    $cScale    = [Math]::Max(0.54, [Math]::Min(1.08, ($availCardH / 212.0)))
+    $cScale    = [Math]::Max(0.54, [Math]::Min(1.08, [Math]::Min(($availCardH / 212.0), ($W / 1450.0))))
 
     if (-not $n) {
         $emptyFont = New-Object Drawing.Font('Segoe UI', ([single][Math]::Max(9.5, 12 * $cScale)), [Drawing.FontStyle]::Regular)
@@ -1962,7 +1962,7 @@ function PaintOrganizedFooter($gr, $snd) {
 
     $footH = [int][Math]::Max(32, [Math]::Min(42, [Math]::Round($H * 0.115)))
     $footerY = $H - $footH
-    $fScale = [Math]::Max(0.76, [Math]::Min(1.0, ($footH / 42.0)))
+    $fScale = [Math]::Max(0.68, [Math]::Min(1.0, [Math]::Min(($footH / 42.0), ($W / 1150.0))))
 
     $barBrush = New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(245, 15, 21, 30))
     $linePen = New-Object Drawing.Pen([Drawing.Color]::FromArgb(30, 42, 58), 1)
@@ -1972,12 +1972,12 @@ function PaintOrganizedFooter($gr, $snd) {
     } finally { $barBrush.Dispose(); $linePen.Dispose() }
 
     $script:CinemaFooterHits = @()
-    $fichaLabel = if ($script:ShowEmbeddedDetails) { 'Ocultar Ficha' } else { 'Mostrar Ficha' }
+    $fichaLabel = if ($W -lt 1050) { 'Ficha' } elseif ($script:ShowEmbeddedDetails) { 'Ocultar Ficha' } else { 'Mostrar Ficha' }
     $kb = ($script:InputMode -eq 'keyboard')
     $items = @(
         @{ Key = $(if ($kb) { 'Enter' } else { 'A' }); IsPill = $kb; Label = $(if ($script:HydraHome) { 'Abrir' } else { 'Jogar' }); Color = [Drawing.Color]::FromArgb(39, 174, 96);  Action = 0; Width = [int]($(if ($kb) { 118 } else { 96 }) * $fScale) },
         @{ Key = $(if ($kb) { 'D' } else { 'X' }); IsPill = $false; Label = $(if ($script:HydraHome) { 'Ficha' } else { $fichaLabel }); Color = [Drawing.Color]::FromArgb(41, 128, 185); Action = 1; Width = [int](122 * $fScale) },
-        @{ Key = $(if ($kb) { 'F' } else { 'Y' }); IsPill = $false; Label = 'Menu / Filtros'; Color = [Drawing.Color]::FromArgb(243, 156, 18); Action = 2; Width = [int](126 * $fScale) },
+        @{ Key = $(if ($kb) { 'F' } else { 'Y' }); IsPill = $false; Label = $(if ($W -lt 1050) { 'Menu' } else { 'Menu / Filtros' }); Color = [Drawing.Color]::FromArgb(243, 156, 18); Action = 2; Width = [int](126 * $fScale) },
         @{ Key = $(if ($kb) { 'Tab' } else { 'Select' }); IsPill = $true; Label = 'Acoes'; Color = [Drawing.Color]::FromArgb(52, 73, 94); Action = 3; Width = [int](106 * $fScale) },
         @{ Key = $(if ($kb) { 'Esc' } else { 'B' }); IsPill = $kb; Label = $(if ($script:HydraHome) { 'Sistemas' } else { 'Voltar' }); Color = [Drawing.Color]::FromArgb(192, 57, 43); Action = 5; Width = [int]($(if ($kb) { 118 } else { 100 }) * $fScale) }
     )
