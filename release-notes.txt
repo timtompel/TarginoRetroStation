@@ -1,10 +1,8 @@
-Targino RetroStation v1.5.29
+Targino RetroStation v1.5.30
 
-Modernizacao visual
-- Logo TR nos cabecalhos da tela principal e da apresentacao.
-- Rodape novo com deteccao automatica de teclado ou joystick.
-- Pilula do sistema, cards arredondados e textos sem corte.
-- Setup e Instalador Web minimalistas, fundo branco e logo centralizada.
-- Aba Novidades atualizada.
+Artes rapidas e modo janela
+- Capas baixam 6 por vez: biblioteca grande sincroniza em minutos, nao horas.
+- Modo janela proporcional: cards e rodape ajustam pela largura tambem.
+- Rodape com textos curtos em janela pequena, sem atropelo.
 
 Sem jogos, ROMs ou BIOS. Requer uma instalacao existente do Hydra Frontend.
